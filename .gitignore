@@ -1,0 +1,43 @@
+# ============================================================================
+# 本仓库只提交「源码 + 文档 + 小体积产物（报告/图/JSON）」。
+# 凡是能一条命令重新生成的、或者体积大的，一律不入库。
+# ============================================================================
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+.venv/
+venv/
+
+# ---- 训练产物（体积大，可重跑）----
+**/models/*.zip
+**/models/*.pt
+**/models/*.pth
+**/runs/
+**/logs/
+*.log
+
+# ---- 评测的中间缓存（最终 JSON 要入库，逐回合 trace 不入库）----
+**/outputs/_cache/
+**/outputs/*_trace.jsonl
+**/outputs/*.npz
+
+# ---- Webots 生成物（阶段 11 可选）----
+stage11_webots/**/build/
+*.wbt.bak
+*.exe
+*.dll
+
+# ---- 操作系统/编辑器 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

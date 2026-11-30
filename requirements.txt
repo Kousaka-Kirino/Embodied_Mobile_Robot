@@ -1,0 +1,31 @@
+# ============================================================================
+# 本项目的依赖清单 —— 版本是实测通过的版本，不是「大概能用」的版本。
+#
+# 安装（Windows，conda 环境 emr）：
+#     conda create -n emr python=3.11 -y
+#     conda activate emr
+#     pip install -r requirements.txt
+#
+# 说明：
+#   1. 阶段 0–5 只需要 numpy/scipy/matplotlib（没有 GPU、没有 torch 也能跑）。
+#   2. gymnasium 从阶段 6 开始需要；stable-baselines3 + torch 从阶段 7 开始需要。
+#   3. 故意不装 pygame / PyQt：所有可视化都用 matplotlib 出 PNG，
+#      无窗口、可进 CI、不阻塞。
+# ============================================================================
+numpy==2.2.4
+scipy==1.15.2
+matplotlib==3.10.1
+pandas==2.2.3
+opencv-python==5.1.0.95
+pyyaml==6.0.4
+tqdm==4.67.1
+pytest==9.2.0
+pillow==11.1.0
+imageio==2.37.0
+
+# ---- 阶段 6 起 ----
+gymnasium==1.2.1
+
+# ---- 阶段 7 起（会带入 torch，CPU 版即可跑完整流程）----
+stable-baselines3==2.7.1
+torch==2.11.0
