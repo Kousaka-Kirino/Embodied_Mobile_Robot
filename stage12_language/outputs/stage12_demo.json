@@ -1,0 +1,206 @@
+{
+  "map_seed": 2001,
+  "difficulty": "easy",
+  "controller": "dwa",
+  "zones": [
+    {
+      "name": "厨房",
+      "center": [
+        5.075,
+        14.925
+      ],
+      "fraction": 0.8726,
+      "n_free": 34904
+    },
+    {
+      "name": "客厅",
+      "center": [
+        14.875,
+        14.975
+      ],
+      "fraction": 0.8491,
+      "n_free": 33966
+    },
+    {
+      "name": "卧室",
+      "center": [
+        5.125,
+        5.075
+      ],
+      "fraction": 0.847,
+      "n_free": 33881
+    },
+    {
+      "name": "书房",
+      "center": [
+        14.875,
+        5.025
+      ],
+      "fraction": 0.8486,
+      "n_free": 33945
+    }
+  ],
+  "runs": [
+    {
+      "command": "去厨房",
+      "intent": {
+        "kind": "goto_zone",
+        "zone": "厨房",
+        "point": null,
+        "confidence": 1.0,
+        "reason": "区域名「厨房」 + 动词「去」"
+      },
+      "zone": "厨房",
+      "target": [
+        5.075,
+        14.925
+      ],
+      "success": true,
+      "state": "arrived",
+      "reason": "goal",
+      "t": 8.3,
+      "steps": 83,
+      "travelled": 3.949,
+      "final_distance": 0.241,
+      "wall_s": 0.044,
+      "transitions": [
+        [
+          0.0,
+          "parse",
+          "plan"
+        ],
+        [
+          0.0,
+          "plan",
+          "drive"
+        ],
+        [
+          8.3,
+          "drive",
+          "arrived"
+        ]
+      ]
+    },
+    {
+      "command": "到客厅去",
+      "intent": {
+        "kind": "goto_zone",
+        "zone": "客厅",
+        "point": null,
+        "confidence": 1.0,
+        "reason": "区域名「客厅」 + 动词「去」"
+      },
+      "zone": "客厅",
+      "target": [
+        14.875,
+        14.975000000000001
+      ],
+      "success": true,
+      "state": "arrived",
+      "reason": "goal",
+      "t": 21.3,
+      "steps": 213,
+      "travelled": 11.772,
+      "final_distance": 0.249,
+      "wall_s": 0.126,
+      "transitions": [
+        [
+          0.0,
+          "parse",
+          "plan"
+        ],
+        [
+          0.0,
+          "plan",
+          "drive"
+        ],
+        [
+          21.3,
+          "drive",
+          "arrived"
+        ]
+      ]
+    },
+    {
+      "command": "去卧室",
+      "intent": {
+        "kind": "goto_zone",
+        "zone": "卧室",
+        "point": null,
+        "confidence": 1.0,
+        "reason": "区域名「卧室」 + 动词「去」"
+      },
+      "zone": "卧室",
+      "target": [
+        5.125,
+        5.075
+      ],
+      "success": true,
+      "state": "arrived",
+      "reason": "goal",
+      "t": 13.1,
+      "steps": 131,
+      "travelled": 6.815,
+      "final_distance": 0.239,
+      "wall_s": 0.071,
+      "transitions": [
+        [
+          0.0,
+          "parse",
+          "plan"
+        ],
+        [
+          0.0,
+          "plan",
+          "drive"
+        ],
+        [
+          13.1,
+          "drive",
+          "arrived"
+        ]
+      ]
+    },
+    {
+      "command": "去书房",
+      "intent": {
+        "kind": "goto_zone",
+        "zone": "书房",
+        "point": null,
+        "confidence": 1.0,
+        "reason": "区域名「书房」 + 动词「去」"
+      },
+      "zone": "书房",
+      "target": [
+        14.875,
+        5.025
+      ],
+      "success": true,
+      "state": "arrived",
+      "reason": "goal",
+      "t": 25.4,
+      "steps": 254,
+      "travelled": 14.229,
+      "final_distance": 0.249,
+      "wall_s": 0.172,
+      "transitions": [
+        [
+          0.0,
+          "parse",
+          "plan"
+        ],
+        [
+          0.0,
+          "plan",
+          "drive"
+        ],
+        [
+          25.4,
+          "drive",
+          "arrived"
+        ]
+      ]
+    }
+  ],
+  "success_rate": 1.0
+}

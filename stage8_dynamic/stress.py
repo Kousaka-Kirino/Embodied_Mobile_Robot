@@ -168,6 +168,16 @@ class SweepResult:
     collision: np.ndarray
     traces: dict[tuple[int, int], FailureReport] = field(default_factory=dict)
 
+    @property
+    def mean_min_ped(self) -> np.ndarray:
+        """每格「最近行人距离」的平均值（米）。成功率全 100% 时靠它看差别。"""
+        out = np.full(self.success.shape, np.nan)
+        for (i, j), rep in self.traces.items():
+            ds = [t.min_ped_dist for t in rep.traces if np.isfinite(t.min_ped_dist)]
+            if ds:
+                out[i, j] = float(np.mean(ds))
+        return out
+
     def describe(self) -> str:
         lines = ["成功率（行 = 人数，列 = 速度）"]
         header = " " * 8 + "".join(f"{lo:.1f}-{hi:.1f}".rjust(14) for lo, hi in self.speeds)

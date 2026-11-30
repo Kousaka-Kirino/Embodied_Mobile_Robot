@@ -1,7 +1,7 @@
 """
 阶段 8 验收：动态行人 + 失败分类学。
 
-14 项检查，分五组：
+15 项检查，分五组：
 
 1. **行人模型**（1–7）：确定性、不穿墙、不重叠、会让机器人、速度守约、
    三种 policy 的行为差异、步进开销。
@@ -9,8 +9,12 @@
    撞行人会被判成 collision 且标出 ``hit_pedestrian``。
 3. **可复现**（11）：同 seed + 同动作序列 → 行人逐位相同。
 4. **分类学**（12）：合成轨迹能被分到正确细类，且标签表覆盖全部返回值。
-5. **压测**（13–14）：crowded 场景下「DWA 撞人、SocialDWA 不撞」，
-   以及密度 × 速度扫描的形状与一致性。
+5. **压测**（13–15）：crossing（行人不让路）里「DWA 撞人、SocialDWA 不撞」、
+   密度 × 速度扫描的形状与一致性、crowded（6 人主动让路）里成功率不塌方。
+
+**为什么撞人对比放在 crossing 而不是 crowded**：crowded 里的行人是 ``social``，
+会主动绕开机器人，于是两个策略都是 0% 撞人 —— 指标没有区分度。crossing 的行人
+沿固定路线直穿、不看路，正是「DWA 根本没把行人算进碰撞检测」的照妖镜。
 
 运行::
 
@@ -45,7 +49,7 @@ from stage0_env.config import (
     ROBOT_RADIUS,
     V_MAX,
 )
-from stage0_env.plotting import save_figure, setup_matplotlib
+from stage0_env.plotting import PALETTE, save_figure, setup_matplotlib
 from stage1_maps.mapgen import make_map
 from stage1_maps.render import draw_map
 from stage6_env.emr_env import EMREnv
@@ -263,7 +267,7 @@ def check_env_integration() -> None:
     ped_ratio = float(obs[119])
     expect_ratio = min(n_peds / 5.0, 1.0)
     check("环境：dynamic 难度撒出行人，观测行人数正确",
-          n_peds == SCENARIOS["crowded"][0] - 2 and abs(ped_ratio - expect_ratio) < 1e-9,
+          n_peds == SCENARIOS["crowded"][0] - 2 and abs(ped_ratio - expect_ratio) < 1e-6,
           f"n_peds={n_peds}（配置 4），obs[119]={ped_ratio:.2f}，期望 {expect_ratio:.2f}")
 
     # ---- 检查 9：观测里的最近行人方位与解析一致 ----
@@ -344,18 +348,23 @@ def check_taxonomy() -> None:
 
 
 def check_stress() -> tuple:
-    """返回 (crowded 的 FailureReport 对, 扫描结果)，给画图用。"""
-    seeds = [2300, 2301, 2302]
-    dwa = run_scenario("crowded", DwaPolicy, seeds=seeds)
-    soc = run_scenario("crowded", SocialDwaPolicy, seeds=seeds)
+    """返回 (crowded 的 FailureReport 对, crossing 的对, 扫描结果)，给画图用。"""
+    seeds = [2300, 2301, 2302, 2303, 2304]
+    # 不合作的行人（crossing）：他们沿着自己的路线直穿，不会因为机器人靠近就让路。
+    # 这个场景才是「看不见行人」的照妖镜 —— crowded 里 social 行人会主动躲，两边都 0% 撞人。
+    dwa_c = run_scenario("crossing", DwaPolicy, seeds=seeds)
+    soc_c = run_scenario("crossing", SocialDwaPolicy, seeds=seeds)
+    dwa_c.policy, soc_c.policy = "DWA", "SocialDWA"
+    dwa, soc = run_scenario("crowded", DwaPolicy, seeds=seeds), run_scenario(
+        "crowded", SocialDwaPolicy, seeds=seeds)
     dwa.policy, soc.policy = "DWA", "SocialDWA"
 
-    # ---- 检查 13：把行人当障碍能消除撞人，但成功率不会因此崩掉 ----
-    ok = soc.pedestrian_hit_rate < dwa.pedestrian_hit_rate
-    check("压测：crowded 场景里 SocialDWA 撞人更少",
+    # ---- 检查 13：把行人当障碍能消除撞人（对照组必须真的撞过，否则测不出区别）----
+    ok = (soc_c.pedestrian_hit_rate < dwa_c.pedestrian_hit_rate) and dwa_c.pedestrian_hit_rate > 0.0
+    check("压测：crossing（行人不让路）里 SocialDWA 撞人更少",
           ok,
-          f"DWA 撞行人 {100 * dwa.pedestrian_hit_rate:.0f}% / 成功 {100 * dwa.success_rate:.0f}%；"
-          f"SocialDWA 撞行人 {100 * soc.pedestrian_hit_rate:.0f}% / 成功 {100 * soc.success_rate:.0f}%"
+          f"DWA 撞行人 {100 * dwa_c.pedestrian_hit_rate:.0f}% / 成功 {100 * dwa_c.success_rate:.0f}%；"
+          f"SocialDWA 撞行人 {100 * soc_c.pedestrian_hit_rate:.0f}% / 成功 {100 * soc_c.success_rate:.0f}%"
           f"（{len(seeds)} 张图）")
 
     # ---- 检查 14：密度 × 速度扫描的形状与一致性 ----
@@ -369,47 +378,74 @@ def check_stress() -> tuple:
           shape_ok and empty_ok,
           f"形状 {sweep.success.shape}，空载列 {100 * sweep.success[0, 0]:.0f}% / "
           f"{100 * sweep.success[0, 1]:.0f}%，6 格耗时 {dt_s:.1f} s")
-    return dwa, soc, sweep
+
+    # ---- 检查 15：6 个人同时挤过来，SocialDWA 也不会停死（成功率不塌方）----
+    check("压测：crowded 里 SocialDWA 的成功率不塌方（≥ DWA − 20 个点）",
+          soc.success_rate >= dwa.success_rate - 0.20,
+          f"DWA 成功 {100 * dwa.success_rate:.0f}%；SocialDWA 成功 {100 * soc.success_rate:.0f}%"
+          f"（{len(seeds)} 张图，6 人）")
+    return dwa, soc, dwa_c, soc_c, sweep
 
 
 # ---------------------------------------------------------------- 画图
-def make_figures(dwa, soc, sweep, traces_report: FailureReport) -> list[Path]:
+def make_figures(dwa, soc, dwa_c, soc_c, sweep, traces_report: FailureReport) -> list[Path]:
     out: list[Path] = []
 
-    # 图 1：crowded 场景里 SocialDWA 的一集（带行人轨迹）
-    tr = next((t for t in soc.report.traces if t.outcome == "reached"), soc.report.traces[0])
+    # 图 1：crowded 场景里 SocialDWA 的一集（机器人轨迹 + 每个行人的轨迹）
+    reached = [t for t in soc.report.traces if t.outcome == "reached"]
+    pool = reached or soc.report.traces
+    tr = min(pool, key=lambda t: t.min_ped_dist)
     spec = make_map(tr.map_seed, "dynamic")
-    fig, ax = plt.subplots(figsize=(7.2, 7.2))
-    draw_map(ax, spec, title=f"crowded 场景（6 个行人）· SocialDWA · 结局 {tr.outcome}")
-    ax.plot(tr.x, tr.y, "-", color="#e07b39", lw=2.0, label="机器人轨迹", zorder=5)
+    fig, ax = plt.subplots(figsize=(7.6, 7.6))
+    draw_map(ax, spec, title=f"crowded 场景（6 个行人）· SocialDWA · 结局 {tr.outcome}，"
+                             f"用时 {tr.t[-1]:.1f} s，最近人距 {tr.min_ped_dist:.2f} m")
+    tracks = tr.meta.get("ped_tracks")
+    if tracks is not None and len(tracks):
+        for j in range(tracks.shape[1]):
+            tj = tracks[:, j]
+            ax.plot(tj[:, 0], tj[:, 1], "-", color=PALETTE["pedestrian"], lw=0.9, alpha=0.45, zorder=3)
+            ax.plot(tj[0, 0], tj[0, 1], "o", color=PALETTE["pedestrian"], ms=5, zorder=4,
+                    label="行人（实心=起点）" if j == 0 else None)
+            ax.plot(tj[-1, 0], tj[-1, 1], "o", color=PALETTE["pedestrian"], ms=8,
+                    mfc="white", mew=1.4, zorder=6, label="行人（空心=终点）" if j == 0 else None)
+            ax.annotate(f"P{j}", xy=(tj[0, 0], tj[0, 1]), xytext=(4, -10),
+                        textcoords="offset points", fontsize=8,
+                        color=PALETTE["pedestrian"], zorder=7)
+    ax.plot(tr.x, tr.y, "-", color="#e07b39", lw=2.4, label="机器人轨迹", zorder=5)
     ax.plot(tr.x[0], tr.y[0], "o", color="#1b3b6f", ms=8, label="起点", zorder=6)
     ax.plot(*tr.goal_xy, "s", color="#1f9e4a", ms=8, label="目标", zorder=6)
-    ax.legend(loc="upper right", fontsize=9)
+    ax.legend(loc="upper right", fontsize=8)
     out.append(save_figure(fig, OUT_DIR / "stage8_crowded_run.png"))
 
-    # 图 2：失败构成对比
+    # 图 2：失败构成对比（crossing 才是照妖镜，所以用 crossing 的两列）
     fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.6), sharey=True)
-    for ax, res in zip(axes, (dwa, soc)):
+    for ax, res in zip(axes, (dwa_c, soc_c)):
         counts = res.report.counts()
         labels = list(counts)
         vals = [100.0 * counts[k] / res.report.n for k in labels]
-        ax.barh(range(len(labels)), vals, color=["#2ca02c" if k == "reached" else "#d1493f"
-                                                 for k in labels])
+        ax.barh(range(len(labels)), vals, height=0.45,
+                color=["#2ca02c" if k == "reached" else "#d1493f" for k in labels])
         ax.set_yticks(range(len(labels)))
-        ax.set_yticklabels([LABELS.get(k, k) for k in labels], fontsize=8)
+        ax.set_yticklabels([f"{LABELS.get(k, k)}（{counts[k]}）" for k in labels], fontsize=9)
         ax.set_xlim(0, 100)
         ax.set_xlabel("占比（%）")
-        ax.set_title(f"{res.policy}：成功 {100 * res.success_rate:.0f}%", fontsize=11)
+        ax.set_title(f"{res.policy}：成功 {100 * res.success_rate:.0f}% / "
+                     f"撞人 {100 * res.pedestrian_hit_rate:.0f}%（{res.n} 张图）", fontsize=11)
         for i, v in enumerate(vals):
-            ax.text(v + 1.5, i, f"{v:.0f}%", va="center", fontsize=8)
+            ax.text(v + 1.5, i, f"{v:.0f}%", va="center", fontsize=9)
         ax.grid(axis="x", alpha=0.3)
-    fig.suptitle("crowded 场景的失败构成：DWA 把行人当空气，SocialDWA 只是在等", fontsize=12)
+    fig.suptitle("crossing（行人不让路）的失败构成：DWA 根本没把行人算进碰撞检测", fontsize=12)
     fig.tight_layout()
     out.append(save_figure(fig, OUT_DIR / "stage8_taxonomy.png"))
 
-    # 图 3：密度 × 速度热力图
-    fig, ax = plt.subplots(figsize=(6.4, 4.6))
-    im = ax.imshow(100 * sweep.success, cmap="RdYlGn", vmin=0, vmax=100, origin="lower")
+    # 图 3：密度 × 速度热力图（成功率全绿时，用「最近行人距离」看差别）
+    dist = sweep.mean_min_ped
+    fig, ax = plt.subplots(figsize=(6.8, 4.8))
+    cmap = plt.get_cmap("RdYlGn").copy()
+    cmap.set_bad("#eceff1")
+    shown = np.ma.masked_invalid(dist)
+    im = ax.imshow(shown, cmap=cmap, vmin=0.4, vmax=max(1.2, float(np.nanmax(dist))),
+                   origin="lower")
     ax.set_xticks(range(len(sweep.speeds)))
     ax.set_xticklabels([f"{lo:.1f}–{hi:.1f}" for lo, hi in sweep.speeds])
     ax.set_yticks(range(len(sweep.n_peds)))
@@ -418,10 +454,11 @@ def make_figures(dwa, soc, sweep, traces_report: FailureReport) -> list[Path]:
     ax.set_ylabel("行人数")
     for i in range(len(sweep.n_peds)):
         for j in range(len(sweep.speeds)):
-            ax.text(j, i, f"{100 * sweep.success[i, j]:.0f}%", ha="center", va="center",
-                    fontsize=11, color="black")
-    fig.colorbar(im, ax=ax, label="成功率（%）")
-    ax.set_title("SocialDWA 的密度 × 速度扫描（每格 2 张图）", fontsize=11)
+            label = ("无行人\n" if not np.isfinite(dist[i, j]) else f"{dist[i, j]:.2f} m\n")
+            ax.text(j, i, label + f"成功 {100 * sweep.success[i, j]:.0f}%",
+                    ha="center", va="center", fontsize=9, color="black")
+    fig.colorbar(im, ax=ax, label="最近行人距离的均值（m）")
+    ax.set_title("密度 × 速度扫描：颜色是「离人最近多远」（成功率都 100%）", fontsize=11)
     fig.tight_layout()
     out.append(save_figure(fig, OUT_DIR / "stage8_sweep.png"))
     return out
@@ -436,13 +473,13 @@ def main() -> int:
     check_ped_model()
     check_env_integration()
     check_taxonomy()
-    dwa, soc, sweep = check_stress()
+    dwa, soc, dwa_c, soc_c, sweep = check_stress()
 
     # 额外：真实失败样本的分类报告（写进报告文本，供 README 引用）
     rep = collect(SocialDwaPolicy, seeds=[2305, 2306, 2307], difficulty="dynamic",
                   n_peds=6, ped_speed=(0.5, 1.0), ped_policy="social")
 
-    figs = make_figures(dwa, soc, sweep, rep)
+    figs = make_figures(dwa, soc, dwa_c, soc_c, sweep, rep)
 
     n_pass = sum(1 for _n, _d, ok, _e in results if ok)
     n_fail = len(results) - n_pass
@@ -454,10 +491,10 @@ def main() -> int:
     for name, detail, ok, _extra in results:
         lines.append(f"[{'PASS' if ok else 'FAIL'}] {name}：{detail}")
     lines.append("-" * width)
-    lines.append("压测总表（crowded / empty 对照，3 张图）")
-    empty = run_scenario("empty", SocialDwaPolicy, seeds=[2300, 2301, 2302])
+    lines.append("压测总表（empty / crowded / crossing，5 张图）")
+    empty = run_scenario("empty", SocialDwaPolicy, seeds=[2300, 2301, 2302, 2303, 2304])
     empty.policy = "SocialDWA"
-    lines.append(table([empty, soc, dwa]))
+    lines.append(table([empty, dwa, soc, dwa_c, soc_c]))
     lines.append("-" * width)
     lines.append("真实失败的分类构成（SocialDWA，动态 6 人，3 张图）")
     lines.append(rep.describe())

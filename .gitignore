@@ -20,9 +20,18 @@ venv/
 **/models/*.zip
 **/models/*.pt
 **/models/*.pth
+**/models/*_vecnorm.pkl
+**/models/checkpoints/
 **/runs/
 **/logs/
 *.log
+
+# 例外：交付要用的三份预置权重（合计约 2 MB）——
+# ppo_best.zip 是主表里 ppo 策略用的权重，bc_policy.pt 是温启动的起点，
+# sem_seg.pt 是阶段 9 的分割模型。删掉它们，`python -m emr report` 的 ppo 行会直接报缺权重。
+!models/ppo_best.zip
+!models/bc_policy.pt
+!stage9_vision/weights/sem_seg.pt
 
 # ---- 评测的中间缓存（最终 JSON 要入库，逐回合 trace 不入库）----
 **/outputs/_cache/

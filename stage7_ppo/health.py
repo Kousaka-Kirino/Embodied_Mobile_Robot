@@ -52,14 +52,20 @@ class HealthLog(BaseCallback):
         *,
         n_val: int = 5,
         difficulty: str = "easy",
+        every: int | None = None,
         verbose: int = 0,
     ):
         super().__init__(verbose)
         self.csv_path = csv_path
         self.n_val = n_val
         self.difficulty = difficulty
+        #: 多少步体检一次。默认跟训练脚本用同一个周期；验收里会传更小的值，
+        #: 否则 512 步的训练根本走不到第一次体检。
+        self.every = int(every if every is not None else EVAL_EVERY_STEPS)
+        if self.every <= 0:
+            raise ValueError(f"every 必须为正，收到 {every!r}")
         self.rows: list[dict] = []
-        self._next = EVAL_EVERY_STEPS
+        self._next = self.every
         self._t0 = time.perf_counter()
         #: 上一轮**非 nan** 的日志值。``logger.name_to_value`` 在 ``_on_step`` 时
         #: 还停在上一轮 dump 的结果、甚至是空的（``collect_rollouts`` 里不 dump），
@@ -91,7 +97,7 @@ class HealthLog(BaseCallback):
     def _on_step(self) -> bool:
         if self.num_timesteps < self._next:
             return True
-        self._next += EVAL_EVERY_STEPS
+        self._next += self.every
         loops, _ = SPLITS["val"]
         seeds = [loops + 7 * i for i in range(self.n_val)]
         summary: EvalSummary = evaluate_seeds(self.model, seeds, difficulty=self.difficulty)

@@ -171,13 +171,21 @@ class DwaController:
         goal_xy: tuple[float, float],
         *,
         obstacles: np.ndarray | None = None,
+        social_weight: float = 0.0,
+        social_gap: float = 0.30,
+        obstacle_margin: float = 0.0,
     ) -> DwaResult:
         """走一拍：返回 (v, ω) 与为什么这么选。
 
         Args:
             obstacles: 可选的动态障碍 ``(M, 3)``，每行 ``(x, y, radius)``
-                （阶段 8 的行人）。给了就把「轨迹离它太近」的候选一并否掉——
-                DWA 从静态地图里看不到人，这是它撞人的直接原因。
+                （阶段 8 的行人）。真撞（轨迹插进圆里）仍然否决；
+                「离得近但没撞」改成扣分，避免 6 个人的走廊里一条候选都不剩。
+            social_weight: 离动态障碍太近的扣分权重（0 = 完全忽略舒适度）。
+            social_gap: 希望保持的额外间隙（米）。
+            obstacle_margin: 硬否决时额外留的余量（米）。默认 0 = 沿「擦着过」
+                的边界走；阶段 9 的椅子用 0.06 —— 车有 80 ms 的电机惯性，
+                恰好卡在边界上的轨迹在真实积分里会擦进圆内。
         """
         self._now += self.dt
         target = self.local_target(state, path, goal_xy)
@@ -212,16 +220,18 @@ class DwaController:
         # 判撞看整段最小净空，打分用末端净空（理由见 rollout.end_clearance）
         clr_min, clr_end = clearance_batch(grid, trajs)
         valid = clr_min >= stop_at
+        d_obs: np.ndarray | None = None
         if obstacles is not None and len(obstacles):
-            # 行人当作圆：轨迹任一点离圆心小于「车半径 + 行人半径 + margin」就否决。
-            # 不做预测（不知道对方下一秒往哪走），所以这是「保守版」社会避让。
+            # 行人当作圆：**真撞**（轨迹离圆心小于「车半径 + 行人半径」）才否决；
+            # 「靠得太近」改成扣分 —— 硬否决会让 6 个人的走廊一条候选都不剩，
+            # 车就停死在那里（阶段 8 的 crowded 场景实测过：成功率掉到 40%）。
             obs = np.atleast_2d(np.asarray(obstacles, dtype=float))
             if obs.shape[1] >= 2:
                 oxy = obs[:, :2]
                 orad = obs[:, 2] if obs.shape[1] >= 3 else np.full(len(obs), self.radius)
                 d2 = ((trajs[:, :, None, :2] - oxy[None, None, :, :]) ** 2).sum(axis=-1)
-                limit = (orad + stop_at)[None, None, :] ** 2
-                valid &= ~(d2 < limit).any(axis=(1, 2))
+                d_obs = np.sqrt(d2).min(axis=(1, 2))
+                valid &= d_obs >= (float(orad.max()) + self.radius + obstacle_margin)
                 n_valid = int(valid.sum())
         n_valid = int(valid.sum())
         if n_valid == 0:
@@ -239,6 +249,11 @@ class DwaController:
             w_path=self.w_path, w_speed=self.w_speed,
         )
         total = np.where(valid, total, -np.inf)
+        if d_obs is not None and social_weight > 0.0:
+            # 社交距离：离最近行人越近扣得越多（软成本，硬约束上面已经否决了真撞）
+            desired = float(np.max(np.atleast_2d(np.asarray(obstacles, dtype=float))[:, 2])) \
+                + self.radius + social_gap
+            total = total - social_weight * np.clip((desired - d_obs) / max(desired, 1e-6), 0.0, 1.0)
 
         # 平手时：先比总分，再比速度（快），最后比 |ω|（直）
         # np.lexsort 的主键放在最后：(-|ω|, -v, -total) 升序 ⇔ total > v > -|ω| 递减取第一

@@ -40,11 +40,13 @@ import time
 from typing import TYPE_CHECKING
 
 from stage0_env.config import (
+    GAMMA,
     N_ENVS,
     PPO_BATCH_SIZE,
     PPO_CLIP_RANGE,
     PPO_ENT_COEF,
     PPO_GAE_LAMBDA,
+    PPO_LOG_STD_INIT,
     PPO_LR,
     PPO_MAX_GRAD_NORM,
     PPO_N_EPOCHS,
@@ -69,24 +71,27 @@ PRESETS = {
 }
 
 
-def build_model(vec, *, seed: int = TRAIN_SEED, device: str = "cpu") -> "PPO":
+def build_model(vec, *, seed: int = TRAIN_SEED, device: str = "cpu", lr: float = PPO_LR) -> "PPO":
     """按 config 里的超参建一个 PPO；网络结构是两层 128 的 MLP。"""
     from stable_baselines3 import PPO
 
     return PPO(
         "MlpPolicy",
         vec,
-        learning_rate=PPO_LR,
+        learning_rate=lr,
         n_steps=PPO_N_STEPS,
         batch_size=PPO_BATCH_SIZE,
         n_epochs=PPO_N_EPOCHS,
-        gamma=0.99,
+        gamma=GAMMA,  # 必须与环境势函数塑形用同一个 γ，否则 PBRS 的望远镜求和不再成立
         gae_lambda=PPO_GAE_LAMBDA,
         clip_range=PPO_CLIP_RANGE,
         ent_coef=PPO_ENT_COEF,
         vf_coef=PPO_VF_COEF,
         max_grad_norm=PPO_MAX_GRAD_NORM,
-        policy_kwargs=dict(net_arch=dict(pi=[128, 128], vf=[128, 128])),
+        policy_kwargs=dict(
+            net_arch=dict(pi=[128, 128], vf=[128, 128]),
+            log_std_init=PPO_LOG_STD_INIT,
+        ),
         seed=seed,
         device=device,
         verbose=0,
@@ -107,6 +112,12 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="模型路径前缀（默认 models/ppo_<preset>）")
     ap.add_argument("--dummy-vec", action="store_true", help="调试用：单进程串行环境")
     ap.add_argument("--n-val", type=int, default=5, help="每次体检跑几张 val 图")
+    ap.add_argument("--checkpoint-every", type=int, default=100_000,
+                    help="每多少步存一份 checkpoint（默认 10 万步）")
+    ap.add_argument("--warm-start", default=None,
+                    help="从行为克隆权重温启动（先跑 stage7_ppo.imitation）；"
+                         "默认不温启动。温启动后建议配 --lr 1e-4 做微调")
+    ap.add_argument("--lr", type=float, default=None, help="覆盖 PPO 学习率（默认取 config）")
     args = ap.parse_args()
 
     total = args.timesteps or PRESETS[args.preset]
@@ -129,10 +140,39 @@ def main() -> int:
         seed=args.seed,
         subproc=not args.dummy_vec,
     )
-    model = build_model(vec, seed=args.seed)
+    model = build_model(vec, seed=args.seed, lr=args.lr or PPO_LR)
+    if args.warm_start:
+        from pathlib import Path as _Path
+
+        from stage7_ppo.imitation import warm_start_ppo
+
+        warm_start_ppo(model, path=_Path(args.warm_start))
+        # 温启动后策略已经在「会走」的区域里，学习率要调小，否则一次
+        # 大幅更新就会把行为克隆学到的东西冲掉（实测 3e-4 会在 2 万步内打回原形）。
+        if args.lr is None:
+            lr = 1e-4
+            model.learning_rate = lr
+            for group in model.policy.optimizer.param_groups:
+                group["lr"] = lr
+            print(f"  温启动默认学习率 {lr:g}（可用 --lr 覆盖）")
     log = HealthLog(csv_path, n_val=args.n_val, difficulty=args.difficulty, verbose=1)
+
+    # 每 checkpoint_every 步存一份，训练被中途打断（这台机器上很常见）也不至于
+    # 全部白跑：从 `models/checkpoints/` 里挑最新的一份 PPO.load 就能接着练。
+    from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback
+
+    ckpt_dir = ROOT / "models" / "checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    ckpt = CheckpointCallback(
+        save_freq=max(1, args.checkpoint_every // max(1, args.n_envs)),
+        save_path=str(ckpt_dir),
+        name_prefix=pathlib.Path(tag).name,
+        save_vecnormalize=True,
+    )
+    callbacks = CallbackList([log, ckpt])
+
     t0 = time.perf_counter()
-    model.learn(total_timesteps=total, callback=log, progress_bar=False)
+    model.learn(total_timesteps=total, callback=callbacks, progress_bar=False)
     train_s = time.perf_counter() - t0
     model.save(str(model_path.with_suffix("")))
     if isinstance(vec, VecNormalize):

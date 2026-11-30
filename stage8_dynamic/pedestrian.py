@@ -69,16 +69,12 @@ _KEEP = object()
 
 def _plan_for(grid, start_xy: np.ndarray, goal_xy: np.ndarray) -> np.ndarray | None:
     """给行人规划一条绕开墙的折线（A* + 拉直），可通行半径用行人半径。"""
-    from stage4_astar.astar import astar_cells, cell_of_xy, inflation_mask, smooth_path
+    from stage4_astar.astar import plan
 
-    mask = inflation_mask(grid, radius=PED_RADIUS, margin=0.02)
-    a = cell_of_xy(float(start_xy[0]), float(start_xy[1]))
-    b = cell_of_xy(float(goal_xy[0]), float(goal_xy[1]))
-    cost, cells, _, reason = astar_cells(mask, a, b, res=grid.res)
-    if not np.isfinite(cost) or reason != "ok" or not cells:
+    res = plan(grid, start_xy, goal_xy, radius=PED_RADIUS, margin=0.02)
+    if not res.success or res.path is None or len(res.path) < 2:
         return None
-    pts = np.array([[grid.world_of(ix, iy)[0], grid.world_of(ix, iy)[1]] for ix, iy in cells])
-    return smooth_path(pts, grid, radius=PED_RADIUS, margin=0.02)
+    return np.asarray(res.path, dtype=np.float64)
 
 
 def _path_target(path: np.ndarray, xy: np.ndarray, lookahead: float) -> tuple[np.ndarray, int]:
@@ -244,18 +240,20 @@ def _steer_around(grid, xy: np.ndarray, heading: float, *, radius: float) -> flo
     return heading + np.pi
 
 
-def _best_direction(grid, xy: np.ndarray, heading: float, *, radius: float) -> float:
+def _best_direction(grid, xy: np.ndarray, heading: float, *, radius: float,
+                    probe: float = PED_WALL_LOOKAHEAD) -> float:
     """在 16 个方向里挑「探针处净空最大、且尽量接近 ``heading``」的方向。
 
     比 ``_steer_around`` 多三件事：**会往后走**（死角里唯一的出路）、
-    按净空大小排序而不是「第一个能走就算」、探针长度自适应
-    （窄走廊 1.1 m 时 0.6 m 的探针会扫到墙、误以为处处不通）。
+    按净空大小排序而不是「第一个能走就算」、探针长度可调
+    （窄走廊 1.1 m 时 0.6 m 的探针会扫到墙、误以为处处不通；只差
+    0.05 m 就能挪出去时要用一步的长度去探）。
     """
-    for probe in (PED_WALL_LOOKAHEAD, 0.30, 0.15):
+    for p in (probe, 0.15, 0.05):
         best, best_score = heading, -np.inf
         for delta in np.linspace(-math.pi, math.pi, 16, endpoint=False):
             cand = heading + float(delta)
-            step = xy + probe * np.array([math.cos(cand), math.sin(cand)])
+            step = xy + p * np.array([math.cos(cand), math.sin(cand)])
             if not grid.in_bounds_xy(float(step[0]), float(step[1])):
                 continue
             clear = float(grid.clearance(float(step[0]), float(step[1])))
@@ -314,7 +312,8 @@ def step_pedestrian(
     # （1）目标驱动：到过就换下一个点（linear 往返，social 重抽）
     if dist_goal <= PED_GOAL_TOL:
         if ped.policy == "linear" and len(ped.waypoints) == 2:
-            other = ped.waypoints[1] if np.allclose(tgt, ped.waypoints[1]) else ped.waypoints[0]
+            # 到了其中一个端点就往回走（这里写反过一次：到 b 后又选了 b，等于原地踏步）
+            other = ped.waypoints[0] if np.allclose(tgt, ped.waypoints[1]) else ped.waypoints[1]
             tgt = np.asarray(other, dtype=np.float64)
             new_goal = tgt
         elif rng is not None:
@@ -335,54 +334,81 @@ def step_pedestrian(
     else:
         des = delta / max(dist_goal, 1e-6)
 
-    # （2）社会避让：机器人挡在前方时**绕过去**，而不是硬顶着走过去
-    to_robot = np.asarray(robot_xy, dtype=np.float64) - xy
-    d_robot = float(np.hypot(to_robot[0], to_robot[1]))
-    if d_robot < PED_AVOID_RANGE and d_robot > 1e-6:
-        front = float(np.dot(des, to_robot / d_robot))
-        if front > 0.2:
-            # 侧向：把「朝机器人」的方向转 90°，选偏向目标的那一侧
+    # （3）墙体约束：沿路径从近到远试三个前视点（门口/墙根处 0.6 m 会说到墙里），
+    #      仍然走不通就换一个「净空最大且尽量朝着目标」的方向。
+    heading = 0.0
+    moved = False
+    for look in (PED_LOOKAHEAD, 0.35, 0.20):
+        if ped.path is not None:
+            target_pt, _ = _path_target(ped.path, xy, look)
+            to_target = np.asarray(target_pt, dtype=np.float64) - xy
+            n_len = float(np.hypot(to_target[0], to_target[1]))
+            base = to_target / n_len if n_len > 1e-9 else des
+        else:
+            base = delta / max(dist_goal, 1e-6)
+        # 社会避让：机器人挡在前方时侧向绕过去
+        to_robot = np.asarray(robot_xy, dtype=np.float64) - xy
+        d_robot = float(np.hypot(to_robot[0], to_robot[1]))
+        cand_dir = base
+        # 社会避让：只有 ``social`` 会主动躲机器人；``crossing`` / ``linear`` 是
+        # 「不看路的通勤者」，沿着自己的路线直走 —— 这正是压测要逼出来的场景。
+        if (ped.policy == "social" and 1e-6 < d_robot < PED_AVOID_RANGE
+                and float(np.dot(base, to_robot / d_robot)) > 0.2):
             u = to_robot / d_robot
-            side = 1.0 if (des[0] * u[1] - des[1] * u[0]) >= 0.0 else -1.0
+            side = 1.0 if (base[0] * u[1] - base[1] * u[0]) >= 0.0 else -1.0
             tang = np.array([-u[1] * side, u[0] * side])
             blend = float(np.clip((PED_AVOID_RANGE - d_robot) / 0.80, 0.0, 1.0))
-            des = (1.0 - blend) * des + blend * (tang + 0.30 * des)
-    # 其他行人：用排斥力推一下
-    des = des + _repulsion(xy, others, gain=PED_REPULSE_GAIN) if len(others) else des
-    norm = float(np.hypot(des[0], des[1]))
-    if norm < 1e-6:
-        des = np.array([np.cos(ped.heading), np.sin(ped.heading)])
-    else:
-        des = des / norm
-
-    # （3）墙体约束：前方挡住就换一个「净空最大且尽量朝着目标」的方向
-    heading = float(np.arctan2(des[1], des[0]))
-    ahead = xy + PED_WALL_LOOKAHEAD * des
-    if _blocked(grid, ahead, radius=ped.radius):
-        heading = _best_direction(grid, xy, heading, radius=ped.radius)
-
-    # 转向有惯性（PED_TURN_GAIN 越大转得越快），并加一点抖动
-    err = float(np.arctan2(np.sin(heading - ped.heading), np.cos(heading - ped.heading)))
-    turn = float(np.clip(err * PED_TURN_GAIN, -np.pi, np.pi))
-    new_heading = ped.heading + turn * min(1.0, dt * 5.0)
-    if rng is not None and PED_JITTER > 0.0:
-        new_heading += float(rng.normal(0.0, PED_JITTER * 0.2))
-
+            cand_dir = (1.0 - blend) * base + blend * (tang + 0.30 * base)
+        if len(others):
+            cand_dir = cand_dir + _repulsion(xy, others, gain=PED_REPULSE_GAIN)
+        n_norm = float(np.hypot(cand_dir[0], cand_dir[1]))
+        if n_norm > 1e-9:
+            cand_dir = cand_dir / n_norm
+        cand = float(np.arctan2(cand_dir[1], cand_dir[0]))
+        step = ped.speed * dt
+        cand_xy = xy + step * np.array([math.cos(cand), math.sin(cand)])
+        if not _blocked(grid, cand_xy, radius=ped.radius):
+            heading, new_xy, moved = cand, cand_xy, True
+            break
     step = ped.speed * dt
-    new_xy = xy + step * np.array([np.cos(new_heading), np.sin(new_heading)])
-    # 万一还是撞上墙（切向也没找到）：原地转身，不穿墙，也不撤销转向
-    # —— 撤销转向会让「算出来的方向 → 走不了 → 退回原朝向」无限循环。
-    if _blocked(grid, new_xy, radius=ped.radius):
-        new_xy = xy
-    # 个人空间：行人不会贴着机器人走（硬约束，和行人之间的分离同一个道理）
-    away = new_xy - np.asarray(robot_xy, dtype=np.float64)
-    d_new = float(np.hypot(away[0], away[1]))
-    personal = ROBOT_RADIUS + ped.radius + PED_PERSONAL_SPACE
-    if d_new < personal:
-        u = away / d_new if d_new > 1e-9 else np.array([1.0, 0.0])
-        pushed = np.asarray(robot_xy, dtype=np.float64) + personal * u
-        if not _blocked(grid, pushed, radius=ped.radius):
-            new_xy = pushed
+    if not moved:
+        # 卡在墙根/门口：按「这一步真的走得过去」的方向原地转向并迈一步（不掺惯性）
+        heading = _best_direction(grid, xy, float(np.arctan2(des[1], des[0])),
+                                  radius=ped.radius, probe=step)
+        new_heading = heading
+        cand_xy = xy + step * np.array([math.cos(heading), math.sin(heading)])
+        new_xy = xy if _blocked(grid, cand_xy, radius=ped.radius) else cand_xy
+    else:
+        # 转向有惯性（PED_TURN_GAIN 越大转得越快），并加一点抖动
+        err = float(np.arctan2(np.sin(heading - ped.heading), np.cos(heading - ped.heading)))
+        turn = float(np.clip(err * PED_TURN_GAIN, -np.pi, np.pi))
+        new_heading = ped.heading + turn * min(1.0, dt * 5.0)
+        if rng is not None and PED_JITTER > 0.0:
+            new_heading += float(rng.normal(0.0, PED_JITTER * 0.2))
+        new_heading = float(np.arctan2(math.sin(new_heading), math.cos(new_heading)))
+        # 按「转向后的朝向」重新落点；撞墙就原地不动（至少比穿墙好）
+        new_xy = xy + step * np.array([math.cos(new_heading), math.sin(new_heading)])
+        if _blocked(grid, new_xy, radius=ped.radius):
+            new_xy = xy
+    # 个人空间：只有会看路的 ``social`` 行人才会主动保持距离。
+    # 注意这里**不能只沿径向推开**：机器人在前面慢慢挪时，行人会被顶在原地，
+    # 机器人又因为「离人太近」不敢动 —— 两边一起卡死（阶段 8 实测 crowded 成功率 40%）。
+    # 所以推开的同时沿切向滑一步，挑「更接近自己目标」的那一侧。
+    if ped.policy == "social":
+        away = new_xy - np.asarray(robot_xy, dtype=np.float64)
+        d_new = float(np.hypot(away[0], away[1]))
+        personal = ROBOT_RADIUS + ped.radius + PED_PERSONAL_SPACE
+        if d_new < personal:
+            u = away / d_new if d_new > 1e-9 else np.array([1.0, 0.0])
+            t1 = np.array([-u[1], u[0]])
+            t2 = -t1
+            tang = t1 if float(np.dot(t1, base)) >= float(np.dot(t2, base)) else t2
+            for a in (np.deg2rad(50.0), np.deg2rad(30.0), 0.0):
+                ring = personal * (math.cos(a) * u + math.sin(a) * tang)
+                cand = np.asarray(robot_xy, dtype=np.float64) + ring
+                if not _blocked(grid, cand, radius=ped.radius):
+                    new_xy = cand
+                    break
     # 朝向统一到 (-pi, pi]，否则会累加成 -1330° 这种数、图和日志都没法看
     heading_wrapped = float((new_heading + math.pi) % (2.0 * math.pi) - math.pi)
     return ped.with_pos(

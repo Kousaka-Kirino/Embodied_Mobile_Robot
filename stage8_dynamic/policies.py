@@ -24,7 +24,19 @@ from stage0_env.config import V_MAX
 from stage3_control.pursuit import PurePursuit
 from stage4_astar.astar import plan, smooth_path
 from stage5_dwa.dwa import DwaController
-from stage6_env.emr_env import act_twist
+
+
+def _twist_action(v: float, w: float) -> np.ndarray:
+    """``(v, ω)`` → 归一化动作。
+
+    这里**不能**在模块顶层 ``from stage6_env.emr_env import act_twist``：
+    ``emr_env`` 要 import ``stage8_dynamic.pedestrian``，而 import 子模块会先执行
+    本包的 ``__init__``，于是形成 ``emr_env → stage8_dynamic → policies → emr_env``
+    的循环。函数内延迟 import 一行就绕开了，代价是每次多一次字典查找。
+    """
+    from stage6_env.emr_env import act_twist
+
+    return act_twist(v, w)
 
 
 class _PathPlanner:
@@ -86,7 +98,7 @@ class AStarOraclePolicy(_PathPlanner):
     def __call__(self, obs: np.ndarray) -> np.ndarray:
         path = self.ensure_path(self.env)
         v, w = self._pp.step(self.env.state, path)
-        return act_twist(v, w)
+        return _twist_action(v, w)
 
     def reset(self) -> None:
         super().reset()
@@ -108,7 +120,7 @@ class PurePursuitPolicy(_PathPlanner):
     def __call__(self, obs: np.ndarray) -> np.ndarray:
         path = self.ensure_path(self.env)
         v, w = self._pp.step(self.env.state, path)
-        return act_twist(v, w)
+        return _twist_action(v, w)
 
     def reset(self) -> None:
         super().reset()
@@ -127,7 +139,7 @@ class DwaPolicy(_PathPlanner):
     def __call__(self, obs: np.ndarray) -> np.ndarray:
         path = self.ensure_path(self.env)
         result = self._dwa.step(self.env.state, path, self.env.grid, self.env._spec.goal)
-        return act_twist(result.v, result.w)
+        return _twist_action(result.v, result.w)
 
     @property
     def last(self):
@@ -139,17 +151,23 @@ class DwaPolicy(_PathPlanner):
 
 
 class SocialDwaPolicy(_PathPlanner):
-    """A* 路径 + DWA，并把行人当作「会挡路的圆」一起否决候选轨迹。
+    """A* 路径 + DWA，并把行人当作「会挡路的圆」：真撞否决、靠太近扣分。
 
     与 :class:`DwaPolicy` 的唯一区别是 ``obstacles=``：经典 DWA 只查静态地图，
-    行人根本不在它的碰撞检测里，所以「crowded 场景 67% 撞行人」不是调参问题，
-    是它看不见。这里不做轨迹预测，只是把人的当前位置当成半径更大的障碍 ——
-    保守，但已经是「动态避障」了。
+    行人根本不在它的碰撞检测里，所以「crossing 场景 20% 撞行人」不是调参问题，
+    是它看不见。这里不做轨迹预测，只是把人的当前位置当成圆 —— 保守，但已经是
+    「动态避障」了。注意两条边界：
+    ① **不能**把「靠得近」写成硬否决 —— 6 个人的走廊里会一条候选都不剩、车停死
+    （实测 crowded 成功率从 100% 掉到 40%），所以 ``ped_margin`` 默认 0（硬约束只挡
+    真接触），舒适距离交给 ``social_weight`` 的软扣分；
+    ② 行人的个人空间和机器人的硬下限**不能取同一个数**，否则两边各让一步就锁死
+    （行人刚好站在 0.57 m 不动，机器人也刚好迈不出第一步）。
     """
 
-    def __init__(self, env, *, ped_margin: float = 0.10) -> None:
+    def __init__(self, env, *, social_weight: float = 0.8, ped_margin: float = 0.0) -> None:
         super().__init__()
         self.env = env
+        self.social_weight = float(social_weight)
         self.ped_margin = float(ped_margin)
         self._dwa = DwaController()
 
@@ -167,9 +185,9 @@ class SocialDwaPolicy(_PathPlanner):
         path = self.ensure_path(self.env)
         result = self._dwa.step(
             self.env.state, path, self.env.grid, self.env._spec.goal,
-            obstacles=self.obstacles(),
+            obstacles=self.obstacles(), social_weight=self.social_weight,
         )
-        return act_twist(result.v, result.w)
+        return _twist_action(result.v, result.w)
 
     @property
     def last(self):

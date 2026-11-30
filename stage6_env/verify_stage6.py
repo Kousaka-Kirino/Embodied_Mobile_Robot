@@ -508,8 +508,9 @@ def make_figures() -> None:
     ax2.set_ylabel("累计奖励（不含终局）")
     ax2.legend(fontsize=8, ncol=4, loc="lower right")
     ax2.set_title(
-        f"连续奖励合计 {continuous.sum():+.2f}；终局奖励一次给 {term_bonus:+.0f}"
-        f"（总 {np.sum(rs):+.2f}），所以曲线平到看不见"
+        f"连续奖励累计 {continuous.sum():+.2f}（进度 {comp[-1, 0]:+.2f}，"
+        f"每步 -0.01 累计 {comp[-1, 1]:+.2f}）；终局一次性 {term_bonus:+.0f}，"
+        f"总回报 {np.sum(rs):+.2f}"
     )
     save_figure(fig, OUT_DIR / "stage6_episode_trace.png")
 

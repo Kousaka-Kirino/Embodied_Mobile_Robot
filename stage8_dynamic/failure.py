@@ -220,6 +220,7 @@ def run_trace(env, policy, *, map_seed: int, difficulty: str | None = None,
     obs, info = env.reset(seed=0, options=opts)
 
     xs, ys, vs, ws, dgs, mrs, acts, ts = [], [], [], [], [], [], [], []
+    ped_tracks: list[np.ndarray] = []
     hit_ped = False
     min_ped = float("inf")
     outcome = "running"
@@ -234,11 +235,18 @@ def run_trace(env, policy, *, map_seed: int, difficulty: str | None = None,
         mrs.append(float(info["min_range"]))
         acts.append(np.asarray(action, dtype=float))
         ts.append(float(info["t"]))
+        peds = getattr(env, "peds", None) or []
+        if peds:
+            ped_tracks.append(np.array([[*p.pos] for p in peds], dtype=float))
         hit_ped = hit_ped or bool(info.get("hit_pedestrian", False))
         min_ped = min(min_ped, float(info.get("min_ped_dist", float("inf"))))
         outcome = str(info["outcome"])
         if te or tr:
             break
+
+    meta: dict = {}
+    if ped_tracks:
+        meta["ped_tracks"] = np.asarray(ped_tracks)  # (T, M, 2)：每拍每个行人的位置
 
     return EpisodeTrace(
         map_seed=int(map_seed),
@@ -253,6 +261,7 @@ def run_trace(env, policy, *, map_seed: int, difficulty: str | None = None,
         hit_pedestrian=hit_ped,
         min_ped_dist=min_ped,
         success=outcome == "reached",
+        meta=meta,
     )
 
 
