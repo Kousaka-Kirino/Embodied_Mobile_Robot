@@ -210,4 +210,7 @@ A：有，`homework/答案.md`，含参考实现、真实终端输出与常见�
 | 每个阶段为什么这么设计 | `stageN_*/README.md` |
 | 20 条验收阈值从哪来 | [EMR_阶段规划_v2.0.md](EMR_阶段规划_v2.0.md) |
 | 文档/代码风格 | [写作规范.md](写作规范.md) |
-| 一页纸讲清楚这个项目 | `DELIVERY.md`（面试用） |
+| 一页纸讲清楚这个项目 | [DELIVERY.md](DELIVERY.md) |
+| 面试怎么答、数字从哪查 | [面试准备/README.md](面试准备/README.md)（16 篇、1594 行）|
+| 简历条目、复试逐字稿、架构图 | [交付材料/00_材料索引.md](交付材料/00_材料索引.md) |
+| 想自己重做一遍 | 从 `stage0_env/README.md` 顺序读到 `stage12_language/README.md`，每阶段 78 道作业在 `homework/` |
