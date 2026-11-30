@@ -249,7 +249,11 @@ def run_suite(
     t0 = time.perf_counter()
     for k, seed in enumerate(seeds):
         env = EMREnv(difficulty=difficulty, map_seed=seed, noise=True)
-        obs, _ = env.reset()
+        # 必须把 seed 传给 reset：不传的话 gymnasium 会用系统熵做默认种子，
+        # 于是「同一张图、同一份权重」每次跑出的激光噪声不同，回合结局会在
+        # collision / timeout 之间跳（实测 easy#2000 两次分别 timeout 与 collision）。
+        # 这一行是给全表兜底的可复现性，不是可选项。
+        obs, _ = env.reset(seed=seed)
         env.optimal_length = _optimal_length(env)
         policy = factory(env)
         case = run_case(

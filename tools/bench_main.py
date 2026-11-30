@@ -8,7 +8,14 @@
     python tools/bench_main.py --n 20 --suites easy50 hard50
     python tools/bench_main.py --n 20 --ppo models/ppo_best.zip --out runs/bench_main.json
 
-耗时：n=20、7 策略、4 档约 9 分钟（单进程，不含 PPO 模型加载）。
+只重跑一两个策略（PPO 换了权重之后最常用）：
+    python tools/bench_main.py --n 20 --policies ppo ppo_shield --merge
+
+`--merge` 会把结果并回已有的 `--out`：同 (suite, policy) 的旧行被新行替换，其余策略原样保留。
+没有它就只能整表重跑 560 回合（经典策略的结果不会变，没必要重算）。
+
+耗时：n=20、7 策略、4 档约 9 分钟（单进程，不含 PPO 模型加载）；
+只跑 ppo + ppo_shield 四档约 3 分钟。
 """
 from __future__ import annotations
 
@@ -40,6 +47,17 @@ def main() -> int:
     ap.add_argument("--ppo", default="models/ppo_best.zip")
     ap.add_argument("--out", default="runs/bench_main.json")
     ap.add_argument("--max-steps", type=int, default=1200)
+    ap.add_argument(
+        "--policies",
+        nargs="+",
+        default=None,
+        help="只跑这些策略（默认全部）；名字见 build_factories 的键",
+    )
+    ap.add_argument(
+        "--merge",
+        action="store_true",
+        help="把新结果并回已有 --out（同 suite+policy 的行被替换），而不是覆盖整表",
+    )
     args = ap.parse_args()
 
     t0 = time.perf_counter()
@@ -51,9 +69,25 @@ def main() -> int:
         print(f"[OK] 载入 PPO：{args.ppo}", flush=True)
 
     factories = build_factories(model, seed=0)
+    if args.policies:
+        unknown = [p for p in args.policies if p not in factories]
+        if unknown:
+            print(f"[XX] 未知策略：{unknown}，可选：{sorted(factories)}", flush=True)
+            return 2
+        factories = {k: v for k, v in factories.items() if k in args.policies}
     print(f"[OK] 策略：{', '.join(factories)}", flush=True)
 
     rows = []
+    if args.merge and Path(args.out).exists():
+        old = json.loads(Path(args.out).read_text(encoding="utf-8"))
+        stale = {(s, p) for s in args.suites for p in factories}
+        rows = [
+            r
+            for r in old.get("cases", [])
+            if (r.get("suite"), r.get("policy")) not in stale
+        ]
+        print(f"[OK] 合并模式：保留 {len(rows)} 行旧结果", flush=True)
+
     for suite in args.suites:
         for name, factory in factories.items():
             t = time.perf_counter()

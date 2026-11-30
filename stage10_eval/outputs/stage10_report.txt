@@ -37,6 +37,6 @@
 [PASS] 检查 17 产物：三张图都已写出且非空
     stage10_ci.png 68 KB；stage10_main.png 35 KB；stage10_paired.png 38 KB
 [PASS] 检查 18 性能：出三张图 ≤ 5 s
-    实测 0.46 s（含 300 次 bootstrap 与 3 张图）
+    实测 0.45 s（含 300 次 bootstrap 与 3 张图）
 
-小规模实测：0.46 s
+小规模实测：0.45 s

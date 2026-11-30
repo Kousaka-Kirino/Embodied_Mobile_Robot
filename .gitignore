@@ -38,6 +38,12 @@ venv/
 **/outputs/*_trace.jsonl
 **/outputs/*.npz
 
+# ---- 实验记录：从 runs/ 里挑出来的原始文件，要入库（上面的 *.log 会挡掉它们）----
+!实验记录/
+!实验记录/*.log
+!实验记录/*.json
+!实验记录/*.csv
+
 # ---- Webots 生成物（阶段 11 可选）----
 stage11_webots/**/build/
 *.wbt.bak

@@ -86,7 +86,8 @@ python verify_all.py
 总计 13 个阶段全部通过，墙钟 164.1 s
 ```
 
-> 同一台机器上另一次是 156.2 s；表里每行也会跟着浮 5–15%（墙钟随负载变）。项数与 PASS/FAIL 不会变。
+> 同一台机器上另几次是 156.2 s 与 150.9 s；表里每行也会跟着浮 5–15%（墙钟随负载变）。项数与 PASS/FAIL 不会变。
+> 计时类检查（雷达单帧、DWA 单拍、环境吞吐）已改成「多轮取最好一轮」，机器忙不会再把它们判红。
 
 - 退出码 `0` = 全过；`1` = 有阶段失败。
 - 它还会对比「实际项数 vs 期望项数」：删了检查项、或汇总行坏掉，都会判失败——防止「检查变少了但全绿」的假通过。
@@ -145,13 +146,13 @@ python -m stage7_ppo.train --preset quick --n-envs 8 --difficulty easy `
     --warm-start models/bc_policy.pt --lr 3e-4 --out models/ppo_mine
 ```
 
-- `--preset quick` = 60 万步；`--preset full` = 200 万步（约 2 小时）。
+- `--preset quick` = 60 万步；`--preset full` = 200 万步（满额约 51 分钟：8 worker、650 步/秒、3,076 s，日志 `runs/train_v9.log`）。
 - 每 10 万步存一个 checkpoint 到 `models/checkpoints/`。
 - 曲线写到 `runs/ppo_<preset>.csv`，每 2 万步一行。
 - **不要用 14 个 worker**：Windows 上每个子进程都会重新加载 torch/CUDA DLL，14 个会撞
   `WinError 1455 页面文件太小`。8 个是这台机器的实测上限。
 
-仓库里已经放了训练好的 `models/ppo_best.zip`（120 万步里验证集最好的 50 万步 checkpoint），
+仓库里已经放了训练好的 `models/ppo_best.zip`（v9 的 1.4M 步 checkpoint，val 80%；见 `REPORT.md` §4.8），
 所以**你不需要重训**也能跑第 7 / 10 阶段的验收和报告。
 
 ### 4.3 分割网络（约 1 分钟）

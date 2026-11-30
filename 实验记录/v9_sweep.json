@@ -1,0 +1,149 @@
+[
+  {
+    "steps": "1000000",
+    "success": 0.6,
+    "spl": 0.7269690894334816,
+    "t": 31.050000000000175,
+    "path": "models\\checkpoints\\ppo_easy_v9_1000000_steps.zip"
+  },
+  {
+    "steps": "100000",
+    "success": 0.5,
+    "spl": 0.6349566007908044,
+    "t": 32.9200000000002,
+    "path": "models\\checkpoints\\ppo_easy_v9_100000_steps.zip"
+  },
+  {
+    "steps": "1100000",
+    "success": 0.5333333333333333,
+    "spl": 0.7743648938658936,
+    "t": 29.087500000000144,
+    "path": "models\\checkpoints\\ppo_easy_v9_1100000_steps.zip"
+  },
+  {
+    "steps": "1200000",
+    "success": 0.5333333333333333,
+    "spl": 0.706028940494857,
+    "t": 32.606250000000195,
+    "path": "models\\checkpoints\\ppo_easy_v9_1200000_steps.zip"
+  },
+  {
+    "steps": "1300000",
+    "success": 0.5,
+    "spl": 0.7285113084298546,
+    "t": 31.053333333333512,
+    "path": "models\\checkpoints\\ppo_easy_v9_1300000_steps.zip"
+  },
+  {
+    "steps": "1400000",
+    "success": 0.8,
+    "spl": 0.7315326150376048,
+    "t": 33.42916666666688,
+    "path": "models\\checkpoints\\ppo_easy_v9_1400000_steps.zip"
+  },
+  {
+    "steps": "1500000",
+    "success": 0.6333333333333333,
+    "spl": 0.6946523421747556,
+    "t": 35.98947368421078,
+    "path": "models\\checkpoints\\ppo_easy_v9_1500000_steps.zip"
+  },
+  {
+    "steps": "1600000",
+    "success": 0.6333333333333333,
+    "spl": 0.735977589774231,
+    "t": 30.063157894737014,
+    "path": "models\\checkpoints\\ppo_easy_v9_1600000_steps.zip"
+  },
+  {
+    "steps": "1700000",
+    "success": 0.5,
+    "spl": 0.6542721999951885,
+    "t": 32.1800000000002,
+    "path": "models\\checkpoints\\ppo_easy_v9_1700000_steps.zip"
+  },
+  {
+    "steps": "1800000",
+    "success": 0.6,
+    "spl": 0.700170149462585,
+    "t": 33.23333333333354,
+    "path": "models\\checkpoints\\ppo_easy_v9_1800000_steps.zip"
+  },
+  {
+    "steps": "1900000",
+    "success": 0.5666666666666667,
+    "spl": 0.6924102060043003,
+    "t": 32.54705882352961,
+    "path": "models\\checkpoints\\ppo_easy_v9_1900000_steps.zip"
+  },
+  {
+    "steps": "2000000",
+    "success": 0.5666666666666667,
+    "spl": 0.6582513795279764,
+    "t": 36.56470588235319,
+    "path": "models\\checkpoints\\ppo_easy_v9_2000000_steps.zip"
+  },
+  {
+    "steps": "200000",
+    "success": 0.6,
+    "spl": 0.7467684383008388,
+    "t": 31.08333333333351,
+    "path": "models\\checkpoints\\ppo_easy_v9_200000_steps.zip"
+  },
+  {
+    "steps": "300000",
+    "success": 0.5666666666666667,
+    "spl": 0.8000945055916251,
+    "t": 27.817647058823663,
+    "path": "models\\checkpoints\\ppo_easy_v9_300000_steps.zip"
+  },
+  {
+    "steps": "400000",
+    "success": 0.5,
+    "spl": 0.8523895881112346,
+    "t": 26.033333333333438,
+    "path": "models\\checkpoints\\ppo_easy_v9_400000_steps.zip"
+  },
+  {
+    "steps": "500000",
+    "success": 0.7,
+    "spl": 0.7516455868500035,
+    "t": 30.209523809523983,
+    "path": "models\\checkpoints\\ppo_easy_v9_500000_steps.zip"
+  },
+  {
+    "steps": "600000",
+    "success": 0.6666666666666666,
+    "spl": 0.7670991556561682,
+    "t": 28.995000000000147,
+    "path": "models\\checkpoints\\ppo_easy_v9_600000_steps.zip"
+  },
+  {
+    "steps": "700000",
+    "success": 0.6,
+    "spl": 0.7824296219506041,
+    "t": 29.07777777777793,
+    "path": "models\\checkpoints\\ppo_easy_v9_700000_steps.zip"
+  },
+  {
+    "steps": "800000",
+    "success": 0.6,
+    "spl": 0.7486419915223934,
+    "t": 29.744444444444596,
+    "path": "models\\checkpoints\\ppo_easy_v9_800000_steps.zip"
+  },
+  {
+    "steps": "900000",
+    "success": 0.4666666666666667,
+    "spl": 0.7320109319428473,
+    "t": 30.192857142857303,
+    "path": "models\\checkpoints\\ppo_easy_v9_900000_steps.zip"
+  },
+  {
+    "steps": "final",
+    "success": 0.3333333333333333,
+    "spl": 0.7710603696745838,
+    "t": 25.970000000000102,
+    "path": "models\\ppo_easy_v9.zip"
+  }
+]

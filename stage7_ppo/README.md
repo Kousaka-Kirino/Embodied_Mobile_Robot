@@ -17,6 +17,12 @@
 > 这一阶段的正确结论不是「PPO 能到 70%」，而是
 > 「修完两个 bug、加上 BC 预热，PPO 能从 15% 走到 val 70%，
 > 但离计划里的 90% 还差得远，而且小验证集会把成绩吹高 30 个点」。
+>
+> **2026-11-30 补充（满额预算）**：后来按计划把预算加到 **200 万步**（v9，BC 温启动），
+> 20 个 checkpoint 在 30 张 val 图上扫，最高 **80%**（1.4M 步），test easy 55%、四档 43.8%。
+> 本阶段正文仍以 v8 为主线（它把两个 bug 的因果讲透）；v9 的完整记录见 `REPORT.md` §4.8。
+> `models/ppo_best.zip` 已换成 v9 的 1.4M checkpoint。本章正文里出现的 70%、40%、12 个 checkpoint
+> 都是**旧 v8 权重**的记录，不是当前 `ppo_best.zip` 的成绩。
 
 学完这一阶段，你会做到：
 
@@ -951,7 +957,7 @@ models/
 ├── ppo_easy_v4.zip
 ├── ppo_easy_v6.zip
 ├── ppo_easy_v8.zip
-├── ppo_best.zip              # = checkpoints/ppo_easy_v8_500000_steps.zip
+├── ppo_best.zip              # = checkpoints/ppo_easy_v9_1400000_steps.zip
 └── checkpoints/
     ├── ppo_easy_v8_100000_steps.zip
     ├── ...

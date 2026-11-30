@@ -260,15 +260,23 @@ def check_speed() -> float:
     pose = (spec.start[0], spec.start[1], spec.start_yaw)
     for _ in range(3):
         lidar.scan(spec.grid, pose, rng=rng)
-    t0 = time.perf_counter()
+    # 跑 5 轮 × 100 次，取**最快的一轮**。取平均会被同机的其他进程拖慢：
+    # 2026-11-30 跑 verify_all 时这里被后台训练挤到 2 ms 以上，红了一次，
+    # 而同一份代码单独跑是 1.26 ms —— 这种「机器忙」不该判成「代码慢」。
     N = 100
-    for _ in range(N):
-        lidar.scan(spec.grid, pose, rng=rng)
-    ms = (time.perf_counter() - t0) / N * 1000
+    rounds = []
+    for _ in range(5):
+        t0 = time.perf_counter()
+        for _ in range(N):
+            lidar.scan(spec.grid, pose, rng=rng)
+        rounds.append((time.perf_counter() - t0) / N * 1000)
+    ms = min(rounds)
     check(
         "扫描耗时",
         ms <= PERF_LIDAR_MS,
-        f"{N} 次平均 {ms:.3f} ms（阈值 ≤ {PERF_LIDAR_MS:.1f} ms；含噪声与丢点）",
+        f"5 轮 × {N} 次，最快 {ms:.3f} ms、中位 {np.median(rounds):.3f} ms"
+        f"（阈值 ≤ {PERF_LIDAR_MS:.1f} ms；含噪声与丢点；"
+        f"五轮 {', '.join(f'{r:.2f}' for r in rounds)}）",
     )
     return ms
 
