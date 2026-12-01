@@ -113,5 +113,5 @@
 [2,000,000] 成功率 50% 熵 -0.498 KL 0.0159 EV +0.96 fps 650
 ------------------------------------------------------------------------------
 训练墙钟 3094.6 s（646 步/秒）
-模型 D:\TheZe\复试项目\Embodied_Mobile_Robot\models\ppo_easy_v9.zip
-日志 D:\TheZe\复试项目\Embodied_Mobile_Robot\runs\ppo_easy_v9.csv
+模型 models\ppo_easy_v9.zip
+日志 runs\ppo_easy_v9.csv

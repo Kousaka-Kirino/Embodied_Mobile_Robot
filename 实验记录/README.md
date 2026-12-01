@@ -33,3 +33,9 @@ python tools/eval_ppo_holdout.py --model models/ppo_best.zip --name v9_best --su
    所以报告里耗时段落写区间。
 
 生成这些文件的命令都在 `REPORT.md` §8 与 `RUNBOOK.md` §4。
+
+## 一点点加工
+
+日志与 JSON 里原本会带出运行机器的绝对路径（存档时训练脚本还不知道项目会被挂到哪个目录）。
+入库前把 `train_v9.log` 最后两行的 `models\...` / `runs\...` 改成了相对路径，其余一个字节没动；
+`verify_all.log`、`bench_*.log`、各阶段 `outputs/*.txt` 里本来就只有相对路径或纯数字。
