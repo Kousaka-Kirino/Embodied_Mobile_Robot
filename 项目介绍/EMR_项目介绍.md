@@ -68,7 +68,7 @@
 
 ![图 4 主结果](figs/fig4_results.png)
 
-<sub>图 4　test 四档合计 80 回合的成功率；每格 n=20，完整 Wilson 区间见下表。</sub>
+<sub>图 4　test 四档合计 80 回合的成功率；横线是 Wilson 95% 区间，每格 n=20，逐格数字见下表。</sub>
 
 | 策略 | easy | medium | hard | dynamic | 总计（80 张） | SPL | 平均用时 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
