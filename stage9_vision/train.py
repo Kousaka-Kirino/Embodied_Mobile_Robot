@@ -142,6 +142,11 @@ def train(
 
     train_s_total = time.perf_counter() - t_train
     path = save_weights(model, out)
+    # 报告要提交进仓库：权重路径写成相对项目根目录，否则会泄露本机目录结构。
+    try:
+        weights_rel = path.resolve().relative_to(Path(__file__).resolve().parents[1]).as_posix()
+    except ValueError:
+        weights_rel = path.as_posix()
     summary = {
         "epochs": epochs,
         "train_samples": int(n),
@@ -151,7 +156,7 @@ def train(
         "data_seconds": data_s,
         "train_seconds": train_s_total,
         "seconds_per_epoch": train_s_total / max(1, epochs),
-        "weights": str(path),
+        "weights": weights_rel,
         "weights_kb": path.stat().st_size / 1024,
         "history": hist,
         "final": hist[-1] if hist else None,

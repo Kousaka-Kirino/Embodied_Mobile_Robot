@@ -12,7 +12,7 @@
     从限幅上拉回来」时才更新积分状态。
 
 运行
-    & D:\\Miniconda3\\envs\\emr\\python.exe stage3_control/homework/hw1_pid_no_windup.py
+    python stage3_control/homework/hw1_pid_no_windup.py
 
 产出
     1) 饱和 50 拍后两种写法的积分状态与输出

@@ -68,7 +68,7 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-& D:\Miniconda3\envs\emr\python.exe stage3_control\verify_stage3.py
+python stage3_control\verify_stage3.py
 ```
 
 看到 `合计：27/27 通过`、退出码 0，再往下读。中途想看某一项，直接读
@@ -644,7 +644,7 @@ dec = shield.filter(v_cmd, w_cmd, ranges, v_cur=st[3], dt=0.02)
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-& D:\Miniconda3\envs\emr\python.exe stage3_control\verify_stage3.py
+python stage3_control\verify_stage3.py
 ```
 
 验收脚本会写三张图到 `stage3_control\outputs\`（`stage3_pid.png`、`stage3_track.png`、
@@ -851,13 +851,13 @@ stage3_control/
 ```powershell
 # 1) 完整验收（27 项，约 3 秒）
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-& D:\Miniconda3\envs\emr\python.exe stage3_control\verify_stage3.py
+python stage3_control\verify_stage3.py
 
 # 2) 单跑一道作业（未实现时退出码 1，实现后退出码 0）
-& D:\Miniconda3\envs\emr\python.exe stage3_control\homework\hw1_pid_no_windup.py
+python stage3_control\homework\hw1_pid_no_windup.py
 
 # 3) 一次跑完六道，打印各自退出码
-$py = 'D:\Miniconda3\envs\emr\python.exe'
+$py = 'python'
 Get-ChildItem stage3_control\homework\hw*.py | ForEach-Object {
   & $py $_.FullName; "exit=$LASTEXITCODE" }
 ```

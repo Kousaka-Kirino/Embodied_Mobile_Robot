@@ -13,7 +13,7 @@
 
 六题共用同一套环境：先设 `$env:PYTHONIOENCODING='utf-8'` 与
 `[Console]::OutputEncoding=[Text.Encoding]::UTF8`，再用
-`& D:\Miniconda3\envs\emr\python.exe stage2_perception\homework\hw1_beam_index.py` 运行。
+`python stage2_perception\homework\hw1_beam_index.py` 运行。
 
 ---
 

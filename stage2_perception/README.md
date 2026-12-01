@@ -518,7 +518,7 @@ obs    = ob.build(state, spec.goal, np.zeros(2), ranges,
 ```powershell
 # 每个新终端先设编码，否则中文输出乱码
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-& D:\Miniconda3\envs\emr\python.exe stage2_perception\verify_stage2.py
+python stage2_perception\verify_stage2.py
 ```
 
 输出会同时写进 `stage2_perception/outputs/stage2_report.txt`，并画三张图。实测
@@ -595,7 +595,7 @@ $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
 | 6 | `hw6_frame_stack.py` | ★★★ | `deque(maxlen=3)` + reset 填满 | §4.3 |
 
 做法：打开骨架 → 读到 `raise NotImplementedError` → 自己写 → 跑
-`& D:\Miniconda3\envs\emr\python.exe stage2_perception\homework\hw2_bisect_range.py`。
+`python stage2_perception\homework\hw2_bisect_range.py`。
 没做完退出码 1，做完退出码 0 并打印 `[PASS]`。
 
 提示在 `homework/HW2_提示.md`（每题「先想什么 / 关键公式 / 卡住时看哪里 / 常见误解」），
@@ -728,8 +728,8 @@ stage2_perception/
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
 
 # 1) 跑 14 项验收（约 1.3 秒），报告与 3 张图会重新生成
-& D:\Miniconda3\envs\emr\python.exe stage2_perception\verify_stage2.py
+python stage2_perception\verify_stage2.py
 
 # 2) 跑一道作业：骨架会打印「还没做完」并退出码 1，做完退出码 0
-& D:\Miniconda3\envs\emr\python.exe stage2_perception\homework\hw3_bin_min_nan.py
+python stage2_perception\homework\hw3_bin_min_nan.py
 ```

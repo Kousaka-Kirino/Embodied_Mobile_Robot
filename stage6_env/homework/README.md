@@ -3,7 +3,7 @@
 > 前置：阶段 0–5 的作业全部交过，`stage6_env` 的教程读过一遍（尤其 §2 的接口契约、§3 的奖励五项、§5 的 20 项检查）。
 > 产物：6 个 Python 文件，全部在终端打印判据；不写图片、不写文件。
 > 时间预算：每题 40–90 分钟，总共 6–9 小时；★☆☆ 的题少一些，★★★ 的题（hw4、hw6）各要 2 小时以上。
-> 环境：`D:\Miniconda3\envs\emr\python.exe`，只用 numpy + 本项目模块，不许新增依赖。
+> 环境：`python`，只用 numpy + 本项目模块，不许新增依赖。
 
 `答案.md` 就在这个目录里，但**先做完再看**。抄答案的唯一收益是「以为自己会了」；
 这六道题全部是「对账」型任务，抄完你会得到一个能跑的脚本和零个能解释的数字。
@@ -37,8 +37,8 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-& D:\Miniconda3\envs\emr\python.exe stage6_env\homework\hw1_obs_layout.py
+cd <项目根目录>
+python stage6_env\homework\hw1_obs_layout.py
 echo "EXIT=$LASTEXITCODE"
 ```
 

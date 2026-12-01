@@ -34,7 +34,7 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-D:\Miniconda3\envs\emr\python.exe stage7_ppo/homework/hw1_shaping_bias.py
+python stage7_ppo/homework/hw1_shaping_bias.py
 ```
 
 六个文件都一样：在仓库根目录下运行，工作目录必须是

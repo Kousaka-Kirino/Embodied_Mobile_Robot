@@ -119,7 +119,9 @@ def _config_fingerprint() -> tuple[str, int]:
 
 
 def _is_git_dirty() -> str:
-    git = shutil.which("git") or r"D:\Git\cmd\git.exe"
+    git = shutil.which("git")
+    if not git:
+        return "未找到 git"
     try:
         # 显式 utf-8：Windows 上 text=True 会按 GBK 解码，而 git 输出的是 UTF-8 字节，
         # 仓库里一有中文文件名（本仓库到处都是）就会 UnicodeDecodeError。
@@ -144,7 +146,6 @@ def collect() -> dict[str, object]:
     missing = [d for d in REQUIRED if packs[d] == "未安装"]
     return {
         "python": sys.version.split()[0],
-        "exe": sys.executable,
         "platform": platform.platform(),
         "cpu": _cpu(),
         "ram_gb": round(_ram_gb(), 1),
@@ -169,7 +170,7 @@ def render(info: dict[str, object]) -> str:
         "## 1. Python",
         "",
         f"- 版本：**{info['python']}**",
-        f"- 解释器：`{info['exe']}`",
+        f"- 依赖清单：`requirements.txt`",
         f"- 平台：{info['platform']}",
         f"- 仓库状态：{info['git']}",
         "",
@@ -218,9 +219,9 @@ def render(info: dict[str, object]) -> str:
         "## 5. 复现命令",
         "",
         "```powershell",
-        "# 1) 建环境（约 3 分钟）",
-        "conda create -n emr python=3.11 -y",
-        "conda activate emr",
+        "# 1) 建环境（约 3 分钟；conda / venv 任选）",
+        "python -m venv .venv",
+        ".\\.venv\\Scripts\\Activate.ps1        # Windows；Linux/macOS 用 source .venv/bin/activate",
         "pip install -r requirements.txt",
         "",
         "# 2) 一次跑完全部 13 个阶段的验收（约 4 分钟）",

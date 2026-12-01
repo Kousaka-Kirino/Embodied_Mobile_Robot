@@ -1,6 +1,6 @@
 # 阶段 12 作业：从数格子到重放整条链路
 
-> 前置：读完 `stage12_language/README.md` §2 – §4（区域、语言、状态机）｜产物：6 个文件都打印 `[PASS] 判据：…`｜时间预算：2 – 3 小时｜环境：`D:\Miniconda3\envs\emr\python.exe`，只依赖 numpy 与本仓库源码
+> 前置：读完 `stage12_language/README.md` §2 – §4（区域、语言、状态机）｜产物：6 个文件都打印 `[PASS] 判据：…`｜时间预算：2 – 3 小时｜环境：`python`，只依赖 numpy 与本仓库源码
 
 先说清楚：这 6 道题**不要求你改源码**。`zones.py` / `language.py` / `task.py` 是只读的参照物，你要做的是在自己的文件里把同样的逻辑再写一遍，然后和真源对账。写不出来的地方，答案.md 里有逐行解释。
 
@@ -53,12 +53,12 @@
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
 
 # 单题
-D:\Miniconda3\envs\emr\python.exe stage12_language\homework\hw1_zone_fraction.py
+python stage12_language\homework\hw1_zone_fraction.py
 
 # 六题一起看退出码（0 = 做完且判据通过，1 = 没做完或判据不过）
 foreach ($n in 1..6) {
   $f = Get-ChildItem "stage12_language\homework\hw$n`_*.py"
-  & D:\Miniconda3\envs\emr\python.exe $f.FullName | Out-Null
+  python $f.FullName | Out-Null
   "hw$n  exit=$LASTEXITCODE"
 }
 ```

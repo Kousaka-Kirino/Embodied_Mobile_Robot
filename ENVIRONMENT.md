@@ -1,14 +1,14 @@
 # 环境存档（自动生成，不要手改）
 
 > 由 `python env_check.py` 生成。换机器后重跑一次，所有数字都会更新。
-> 生成时间：2026-11-30 20:12
+> 生成时间：2026-12-01 21:58
 
 ## 1. Python
 
 - 版本：**3.11.11**
-- 解释器：`D:\Miniconda3\envs\emr\python.exe`
+- 依赖清单：`requirements.txt`
 - 平台：Windows-10-10.0.26100-SP0
-- 仓库状态：62f7b3a（有未提交改动）
+- 仓库状态：bfa2766（有未提交改动）
 
 ## 2. 依赖
 
@@ -46,9 +46,9 @@
 ## 5. 复现命令
 
 ```powershell
-# 1) 建环境（约 3 分钟）
-conda create -n emr python=3.11 -y
-conda activate emr
+# 1) 建环境（约 3 分钟；conda / venv 任选）
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1        # Windows；Linux/macOS 用 source .venv/bin/activate
 pip install -r requirements.txt
 
 # 2) 一次跑完全部 13 个阶段的验收（约 4 分钟）

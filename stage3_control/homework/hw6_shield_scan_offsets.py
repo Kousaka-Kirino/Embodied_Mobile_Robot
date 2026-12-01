@@ -14,7 +14,7 @@
     上层规划，安全层只保「这一拍正前方撞不上」。
 
 运行
-    & D:\\Miniconda3\\envs\\emr\\python.exe stage3_control/homework/hw6_shield_scan_offsets.py
+    python stage3_control/homework/hw6_shield_scan_offsets.py
 
 产出
     1) 横向偏移扫描表（偏移、方位角、距离、d_front、判据、限速）

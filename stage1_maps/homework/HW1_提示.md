@@ -7,7 +7,7 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-$env:PY = 'D:\Miniconda3\envs\emr\python.exe'
+$env:PY = 'python'
 & $env:PY stage1_maps\homework\hw1_grid_coords.py    # 现在应该是 EXIT=1
 ```
 

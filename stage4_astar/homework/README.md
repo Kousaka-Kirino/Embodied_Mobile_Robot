@@ -27,7 +27,7 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-D:\Miniconda3\envs\emr\python.exe stage4_astar/homework/hw1_octile_heuristic.py
+python stage4_astar/homework/hw1_octile_heuristic.py
 echo EXIT=$LASTEXITCODE
 ```
 

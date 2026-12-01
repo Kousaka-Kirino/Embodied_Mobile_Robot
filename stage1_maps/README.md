@@ -587,7 +587,7 @@ numpy 的 `default_rng` 用的是 PCG64，它在 numpy 内部是稳定的，但*
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-& D:\Miniconda3\envs\emr\python.exe stage1_maps\verify_stage1.py
+python stage1_maps\verify_stage1.py
 ```
 实测输出：13/13 通过，总耗时 6.0 s，报告落在 `outputs/stage1_report.txt`。
 
@@ -787,7 +787,7 @@ Embodied_Mobile_Robot/
 ```powershell
 # 0) 每个新终端先设编码，否则中文输出乱码
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-$env:PY = 'D:\Miniconda3\envs\emr\python.exe'
+$env:PY = 'python'
 # 1) 跑 13 项自检（约 6 秒），报告与三张图会重新生成
 & $env:PY stage1_maps\verify_stage1.py
 # 2) 只生成训练集 200 张并写缓存；--benchmark 再跑四组 50 张
@@ -800,4 +800,4 @@ $env:PY = 'D:\Miniconda3\envs\emr\python.exe'
 
 ---
 
-*本阶段的全部数字来自本机一次完整运行（Python 3.11 / numpy 2.x，`D:\Miniconda3\envs\emr`）。耗时类数字随机器波动 ±20%，判据类数字（误差、比例、连通性）在给定 numpy 版本下逐位可复现。*
+*本阶段的全部数字来自本机一次完整运行（Python 3.11 / numpy 2.x，项目 venv，见 `ENVIRONMENT.md`）。耗时类数字随机器波动 ±20%，判据类数字（误差、比例、连通性）在给定 numpy 版本下逐位可复现。*

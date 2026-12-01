@@ -1,16 +1,16 @@
 # 阶段 11 作业：五处接口，六道题
 
-这一阶段的作业**不需要 Webots**。六道题全部是纯 Python + numpy，跑在
-本机 `D:\Miniconda3\envs\emr\python.exe` 上，每题几秒。它们不考「会不会
+这一阶段的作业**不需要 Webots**。六道题全部是纯 Python + numpy，用项目
+自己的 Python 环境跑，每题几秒。它们不考「会不会
 用仿真器」，考的是「接口的边界条件有没有想清楚」：半束宽、端点合并、
 单位换算、正则上下文、时间线相位。
 
 ## 怎么跑
 
 ```text
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
+cd <项目根目录>
 $env:PYTHONIOENCODING='utf-8'
-D:\Miniconda3\envs\emr\python.exe stage11_webots\homework\hw1_beam_order.py
+python stage11_webots\homework\hw1_beam_order.py
 ```
 
 没实现时脚本打印「还没做完：请先实现 xxx()」并 `exit 1`；实现后打印
@@ -30,7 +30,7 @@ D:\Miniconda3\envs\emr\python.exe stage11_webots\homework\hw1_beam_order.py
 
 ```text
 Get-ChildItem stage11_webots\homework\hw*.py | ForEach-Object {
-  & D:\Miniconda3\envs\emr\python.exe $_.FullName
+  python $_.FullName
   "EXIT=$LASTEXITCODE  $($_.Name)"
 }
 ```

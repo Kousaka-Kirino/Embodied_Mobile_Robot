@@ -511,8 +511,8 @@ hw6 的 4 条建议就是这条推论的展开，检查 12 的报告里也写了
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-D:\Miniconda3\envs\emr\python.exe stage0_env\verify_stage0.py
+cd <项目根目录>
+python stage0_env\verify_stage0.py
 echo $LASTEXITCODE
 ```
 
@@ -785,10 +785,10 @@ stage0_env/
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
 
 # 1) 12 项验收：末行应为「合计: 12 PASS / 0 FAIL」，退出码 0
-D:\Miniconda3\envs\emr\python.exe stage0_env\verify_stage0.py
+python stage0_env\verify_stage0.py
 
 # 2) 交叉验证：500 步 RK4 vs 解析解，最大差应 < 1e-6（实测 2.709e-11）
-D:\Miniconda3\envs\emr\python.exe -c @"
+python -c @"
 import numpy as np
 from stage0_env.kinematics import simulate
 s = np.array([5.0, 5.0, 0.0, 0.0, 0.0])
@@ -798,5 +798,5 @@ print("max diff =", float(np.max(np.abs(a[:3] - b[:3]))))
 "@
 
 # 3) 作业：未实现时应以退出码 1 结束并打印「还没做完：请先实现 wrap_mod()」
-D:\Miniconda3\envs\emr\python.exe stage0_env\homework\hw1_wrap_angle_by_hand.py
+python stage0_env\homework\hw1_wrap_angle_by_hand.py
 ```

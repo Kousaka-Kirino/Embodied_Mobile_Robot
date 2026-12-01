@@ -743,8 +743,8 @@ if res.reason == "blocked":
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-D:\Miniconda3\envs\emr\python.exe -m stage9_vision.verify_stage9
+cd <项目根目录>
+python -m stage9_vision.verify_stage9
 ```
 
 它会重训吗？**不会**。它加载 `stage9_vision/weights/sem_seg.pt`（421 KB），
@@ -909,11 +909,11 @@ stage9_vision/
 
 ```powershell
 # 1) 重训（61 s，会覆盖 weights/sem_seg.pt）
-D:\Miniconda3\envs\emr\python.exe -m stage9_vision.train --epochs 20
+python -m stage9_vision.train --epochs 20
 
 # 2) 验收（18 项 + 三张图 + 报告；视负载 42–91 s）
-D:\Miniconda3\envs\emr\python.exe -m stage9_vision.verify_stage9
+python -m stage9_vision.verify_stage9
 
 # 3) 作业 3（复现 0.0625 vs 0.05 的 3.12 m 误差）
-cd stage9_vision\homework; D:\Miniconda3\envs\emr\python.exe hw3_bev_units.py
+cd stage9_vision\homework; python hw3_bev_units.py
 ```

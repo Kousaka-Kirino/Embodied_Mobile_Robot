@@ -535,9 +535,9 @@ crossing   SocialDWA      5   100.0%    0.0%     0.0%     21.4 s
 ### 6.1 怎么跑
 
 ```powershell
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
+cd <项目根目录>
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-& D:\Miniconda3\envs\emr\python.exe -m stage8_dynamic.verify_stage8
+python -m stage8_dynamic.verify_stage8
 ```
 
 跑完在 `stage8_dynamic/outputs/` 留三张图和一个 `stage8_report.txt`。实测总耗时 **46.1 s**。
@@ -842,11 +842,11 @@ stage8_dynamic/
 
 ```powershell
 # 1. 15 项验收 + 3 张图（约 35 s）
-& D:\Miniconda3\envs\emr\python.exe -m stage8_dynamic.verify_stage8
+python -m stage8_dynamic.verify_stage8
 
 # 2. 压测总表里的四行（约 65 s）
-& D:\Miniconda3\envs\emr\python.exe -c "from stage8_dynamic.stress import run_scenario, table; from stage8_dynamic.policies import DwaPolicy, SocialDwaPolicy; rs=[run_scenario(s,p) for s,p in [('crowded',DwaPolicy),('crowded',SocialDwaPolicy),('crossing',DwaPolicy),('crossing',SocialDwaPolicy)]]; print(table(rs))"
+python -c "from stage8_dynamic.stress import run_scenario, table; from stage8_dynamic.policies import DwaPolicy, SocialDwaPolicy; rs=[run_scenario(s,p) for s,p in [('crowded',DwaPolicy),('crowded',SocialDwaPolicy),('crossing',DwaPolicy),('crossing',SocialDwaPolicy)]]; print(table(rs))"
 
 # 3. 密度×速度扫描（3×2，约 9 s）
-& D:\Miniconda3\envs\emr\python.exe -c "from stage8_dynamic.stress import density_sweep; from stage8_dynamic.policies import SocialDwaPolicy; print(density_sweep(SocialDwaPolicy, seeds=[2303,2304], n_peds=[0,2,6], speeds=[(0.3,0.6),(1.0,1.4)]).describe())"
+python -c "from stage8_dynamic.stress import density_sweep; from stage8_dynamic.policies import SocialDwaPolicy; print(density_sweep(SocialDwaPolicy, seeds=[2303,2304], n_peds=[0,2,6], speeds=[(0.3,0.6),(1.0,1.4)]).describe())"
 ```

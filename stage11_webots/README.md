@@ -19,7 +19,7 @@
 跑一次验收：
 
 ```text
-D:\Miniconda3\envs\emr\python.exe -m stage11_webots.verify_stage11 --dry-run
+python -m stage11_webots.verify_stage11 --dry-run
 ```
 
 期望最后一行是 `总计 18 项，失败 0 项`，退出码 0。整轮约 0.9 s（墙钟随
@@ -505,9 +505,9 @@ TRUE` 决定节点能不能被读，`getSelf()` 决定它真的去读。
 ### 5.1 一条命令跑完
 
 ```text
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
+cd <项目根目录>
 $env:PYTHONIOENCODING='utf-8'
-D:\Miniconda3\envs\emr\python.exe -m stage11_webots.verify_stage11 --dry-run
+python -m stage11_webots.verify_stage11 --dry-run
 ```
 
 `--dry-run` 会额外跑第 16 项（端到端）。不加也能跑 17 项，但报告里会少
@@ -652,7 +652,7 @@ Webots 的场景遍历和碰撞过滤省得多。
 ### 6.2 怎么复现
 
 ```text
-D:\Miniconda3\envs\emr\python.exe -m stage11_webots.verify_stage11 --dry-run
+python -m stage11_webots.verify_stage11 --dry-run
 ```
 
 如果你的数字和上表差一点点：先看 `--seed` 和 `--level` 是否默认；再看

@@ -566,7 +566,7 @@ if self.t - self._recent[0][0] < self.stuck_window * 0.99:
 一条命令：
 
 ```bash
-D:\Miniconda3\envs\emr\python.exe -m stage12_language.verify_stage12
+python -m stage12_language.verify_stage12
 ```
 
 本机实测：21 项全过，失败 0 项，耗时 6.3 s（同一台机器上另一次是 4.3 s，随负载浮动），报告写到 `outputs/stage12_report.txt`。
@@ -730,13 +730,13 @@ stage12_language/
 
 ```bash
 # 1) 跑 4 条指令：写 JSON、打印对话日志、画 2×2 图
-D:\Miniconda3\envs\emr\python.exe -m stage12_language.demo
+python -m stage12_language.demo
 
 # 2) 21 项验收：写报告 + 2 张图
-D:\Miniconda3\envs\emr\python.exe -m stage12_language.verify_stage12
+python -m stage12_language.verify_stage12
 
 # 3) 跑一道作业（把 hw1 换成任意一个）
-D:\Miniconda3\envs\emr\python.exe stage12_language\homework\hw1_zone_fraction.py
+python stage12_language\homework\hw1_zone_fraction.py
 ```
 
 ---

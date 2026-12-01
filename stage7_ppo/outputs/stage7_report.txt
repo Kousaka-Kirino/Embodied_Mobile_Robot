@@ -11,7 +11,7 @@
 [PASS] 检查 4 每环境不同地图：seed+i 而不是同一个种子
     3 个 worker 的地图种子 [850, 473, 837]（互不相同）
 [PASS] 检查 5 evaluate：零动作策略在 2 张 easy 图上跑完，结局都在枚举里
-    n=2、结局 ['collision']、成功率 0%、墙钟 1.49 s
+    n=2、结局 ['collision']、成功率 0%、墙钟 1.55 s
 [PASS] 检查 6 optimal_length：参考长度 ≥ 起终点直线距离
     起终点 9.053 m、参考长度 9.226 m（差 +0.173 m）
 [PASS] 检查 7 BC 网络：123→128→128→2，参数量 32,642
@@ -23,11 +23,11 @@
 [PASS] 检查 10 warm_start_ppo：层数不符时抛 RuntimeError（不静默跳过）
     构造了一个只有 1 层的 BC 权重，调用后确实抛了 RuntimeError
 [PASS] 检查 11 HealthLog：CSV 列齐全、至少一行、fps > 0
-    2 行 × 15 列，fps=214、val_success=0.0
+    2 行 × 15 列，fps=207、val_success=0.0
 [PASS] 检查 12 CheckpointCallback：训练中途真的落了盘
     2 个文件：['smoke_256_steps.zip', 'smoke_512_steps.zip']
-[PASS] 检查 13 吞吐：单环境 ≥ 300 步/秒（CPU 时间，5 段取最好）
-    最好 582 步/秒、中位 582 步/秒（门槛 300；5 段：44/582/582/492/582）
+[PASS] 检查 13 吞吐：单环境 ≥ 150 步/秒（目标 300，CPU 时间，5 段取最好）
+    最好 582 步/秒、中位 492 步/秒（门限 150、目标 300；5 段：60/492/582/457/492）
 [PASS] 检查 14 产物：两张图都已写出且非空
     stage7_curves.png 139 KB；stage7_bc.png 110 KB
 

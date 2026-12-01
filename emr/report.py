@@ -35,6 +35,19 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "outputs" / "report"
 
 
+def _rel(path: str | Path) -> str:
+    """把产物路径写成相对项目根目录的形式。
+
+    理由：`report_summary.json` 是要提交进仓库的，写绝对路径会泄露本机的
+    目录结构，换台机器也点不开；相对路径在任何机器上都是可复现的说明。
+    """
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(ROOT).as_posix()
+    except ValueError:  # 产物被指到仓库外（自定义 --out），退回原样
+        return Path(path).as_posix()
+
+
 def _setup():
     from stage0_env.plotting import setup_matplotlib
 
@@ -183,9 +196,9 @@ def main(argv: list[str] | None = None) -> int:
         plt = _setup()
         nav = [navigate(2001, policy=p) for p in ("pursuit", "dwa", "astar")]
         # astar 只有路径：用它当参考时补一条「规划路径」
-        figures.append(str(_maps_figure(plt)))
-        figures.append(str(_nav_figure(plt, [r for r in nav if r.policy != "astar"])))
-        figures.append(str(_lang_figure(plt, lang)))
+        figures.append(_rel(_maps_figure(plt)))
+        figures.append(_rel(_nav_figure(plt, [r for r in nav if r.policy != "astar"])))
+        figures.append(_rel(_lang_figure(plt, lang)))
 
     summary = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -202,10 +215,10 @@ def main(argv: list[str] | None = None) -> int:
 
     print("-" * 78)
     print(build_table(summary))
-    print(f"\nJSON：{jp}")
-    print(f"表格：{md}")
+    print(f"\nJSON：{_rel(jp)}")
+    print(f"表格：{_rel(md)}")
     for f in figures:
-        print(f"图：{f}")
+        print(f"图：{_rel(f)}")
     print(f"总耗时 {summary['wall_s']} s")
     return 0
 

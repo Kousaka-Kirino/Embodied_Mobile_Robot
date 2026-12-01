@@ -540,9 +540,9 @@ check("性能：出三张图 ≤ 5 s", ...)   # 检查 18
 ### 9.1 怎么跑
 
 ```powershell
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
+cd <项目根目录>
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-& D:\Miniconda3\envs\emr\python.exe -m stage10_eval.verify_stage10
+python -m stage10_eval.verify_stage10
 ```
 
 跑完在 `stage10_eval/outputs/` 留三张图和一个 `stage10_report.txt`。本机实测：18 项全过，整轮约 28 s（一次记到 27.8 s），其中出图 0.45–0.75 s（三次运行分别记到 0.66 / 0.45 / 0.75 s，差别只是机器负载）。
@@ -733,12 +733,12 @@ stage10_eval/
 
 ```powershell
 # 1) 18 项验收 + 3 张图（本机约 28 s，后台有 PPO 训练时）
-& D:\Miniconda3\envs\emr\python.exe -m stage10_eval.verify_stage10
+python -m stage10_eval.verify_stage10
 
 # 2) 统计工具自检（9 项，毫秒级）
-& D:\Miniconda3\envs\emr\python.exe -m stage10_eval.stats --demo
+python -m stage10_eval.stats --demo
 
 # 3) 作业 1 的空骨架：应打印「还没做完」并以退出码 1 结束
-& D:\Miniconda3\envs\emr\python.exe stage10_eval\homework\hw1_wilson_by_hand.py
+python stage10_eval\homework\hw1_wilson_by_hand.py
 echo "EXIT=$LASTEXITCODE"
 ```

@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         return int(args.func(args))
     except ImportError as exc:  # 依赖缺失时给出可执行的提示
         print(f"环境缺失：{exc}", file=sys.stderr)
-        print("请用 D:\\Miniconda3\\envs\\emr\\python.exe 运行，或参考 ENVIRONMENT.md", file=sys.stderr)
+        print("请用装了依赖的 Python 运行（见 ENVIRONMENT.md 的复现命令）", file=sys.stderr)
         return 3
 
 

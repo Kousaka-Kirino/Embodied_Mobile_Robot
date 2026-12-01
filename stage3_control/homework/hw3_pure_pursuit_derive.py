@@ -12,7 +12,7 @@
     曲率 κ = 1/r = 2·sin(α)/L。α 从车头量起，用 atan2 算完再 wrap 到 ±π。
 
 运行
-    & D:\\Miniconda3\\envs\\emr\\python.exe stage3_control/homework/hw3_pure_pursuit_derive.py
+    python stage3_control/homework/hw3_pure_pursuit_derive.py
 
 产出
     1) 圆弧上 4 个点的 κ 实测值（都该是 1.0000x）

@@ -3,7 +3,7 @@
 > 前置：阶段 0–7 的作业全部交过，`stage8_dynamic` 的教程读过一遍（尤其 §2 的行人模型、§4 的失败分类学、§5 的两个教学点）。
 > 产物：6 个 Python 文件，全部在终端打印判据；只有 hw5 会跑真实的仿真回合（要几十秒），其余都是纯计算。
 > 时间预算：每题 45–90 分钟，总共 5–7 小时；★★☆ 里 hw4、hw6 慢一些，因为它们要把数字算对而不是把循环写对。
-> 环境：`D:\Miniconda3\envs\emr\python.exe`，只用 numpy + 本项目模块，不许新增依赖。
+> 环境：`python`，只用 numpy + 本项目模块，不许新增依赖。
 
 `答案.md` 就在这个目录里，但**先自己写 20 分钟再看**。20 分钟不够就把判据行先读三遍：
 每个骨架的 `[PASS]` 行就是验收标准，你要写的代码只是让那一行成立。
@@ -47,8 +47,8 @@ hw4 把**一整条轨迹**压成一句话，hw5/hw6 才是**跑真仿真**把两
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-& D:\Miniconda3\envs\emr\python.exe stage8_dynamic\homework\hw1_pedestrian_tick.py
+cd <项目根目录>
+python stage8_dynamic\homework\hw1_pedestrian_tick.py
 echo "EXIT=$LASTEXITCODE"
 ```
 

@@ -13,7 +13,7 @@
     外侧的点会自然夹到 s = 0，端点外侧夹到 s = 总长。
 
 运行
-    & D:\\Miniconda3\\envs\\emr\\python.exe stage3_control/homework/hw4_projection_arclength.py
+    python stage3_control/homework/hw4_projection_arclength.py
 
 产出
     3 个解析例子的 (s, d, 段号)，1 组 500 点随机对拍的最大偏差，

@@ -556,7 +556,7 @@ obs, info = env.reset(seed=0)
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-D:\Miniconda3\envs\emr\python.exe -m stage6_env.verify_stage6
+python -m stage6_env.verify_stage6
 ```
 
 跑完会写 `stage6_env/outputs/stage6_report.txt`（47 行）与两张图。本机最近一次：
@@ -756,16 +756,16 @@ D:\Miniconda3\envs\emr\python.exe -m stage6_env.verify_stage6
 ```powershell
 # 1. 20 项验收（会写 outputs/stage6_report.txt 与两张图）
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-D:\Miniconda3\envs\emr\python.exe -m stage6_env.verify_stage6
+python -m stage6_env.verify_stage6
 
 # 2. 手跑一个回合：A* 规划 + DWA 驱动，看 info 里的分项奖励
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-D:\Miniconda3\envs\emr\python.exe -c "from stage6_env import EMREnv; from stage6_env.emr_env import act_twist; from stage4_astar.astar import plan, smooth_path; from stage5_dwa.dwa import DwaController; e=EMREnv(map_seed=2000); o,i=e.reset(seed=0); p=smooth_path(plan(e.grid, e.state[:2], e.goal).path, e.grid); c=DwaController(); n=0
+python -c "from stage6_env import EMREnv; from stage6_env.emr_env import act_twist; from stage4_astar.astar import plan, smooth_path; from stage5_dwa.dwa import DwaController; e=EMREnv(map_seed=2000); o,i=e.reset(seed=0); p=smooth_path(plan(e.grid, e.state[:2], e.goal).path, e.grid); c=DwaController(); n=0
 while n<800:
     cmd=c.step(e.state,p,e.grid,e.goal); o,r,te,tr,info=e.step(act_twist(cmd.v,cmd.w)); n+=1
     if te or tr: break
 print(n, info['outcome'], round(info['t'],1), 's')"
 
 # 3. 作业（先跑空骨架看它怎么 FAIL，再填函数）
-D:\Miniconda3\envs\emr\python.exe stage6_env\homework\hw1_obs_layout.py; echo "EXIT=$LASTEXITCODE"
+python stage6_env\homework\hw1_obs_layout.py; echo "EXIT=$LASTEXITCODE"
 ```

@@ -432,7 +432,7 @@ if res.success:
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-D:\Miniconda3\envs\emr\python.exe stage4_astar/verify_stage4.py
+python stage4_astar/verify_stage4.py
 echo EXIT=$LASTEXITCODE
 ```
 
@@ -570,7 +570,7 @@ w 是「用最优性换速度」的旋钮，理论保证是 `cost ≤ w · cost*
 跑法：
 
 ```powershell
-D:\Miniconda3\envs\emr\python.exe stage4_astar/homework/hw1_octile_heuristic.py
+python stage4_astar/homework/hw1_octile_heuristic.py
 echo EXIT=$LASTEXITCODE
 ```
 
@@ -651,11 +651,11 @@ stage4_astar/
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
 
 # 1) 16 项验收（约 3 秒，写报告与两张图）
-D:\Miniconda3\envs\emr\python.exe stage4_astar/verify_stage4.py
+python stage4_astar/verify_stage4.py
 
 # 2) 单张图的规划与拉直（打印点数、长度、转角、耗时）
-D:\Miniconda3\envs\emr\python.exe -c "from stage1_maps.mapgen import make_map; from stage4_astar import plan, smooth_path, path_metrics; s=make_map(2000,'easy'); r=plan(s.grid,s.start,s.goal); print(r.describe()); m=path_metrics(smooth_path(r.path,s.grid)); print(m)"
+python -c "from stage1_maps.mapgen import make_map; from stage4_astar import plan, smooth_path, path_metrics; s=make_map(2000,'easy'); r=plan(s.grid,s.start,s.goal); print(r.describe()); m=path_metrics(smooth_path(r.path,s.grid)); print(m)"
 
 # 3) 作业骨架（未实现时 EXIT=1）
-D:\Miniconda3\envs\emr\python.exe stage4_astar/homework/hw3_astar_by_hand.py; echo EXIT=$LASTEXITCODE
+python stage4_astar/homework/hw3_astar_by_hand.py; echo EXIT=$LASTEXITCODE
 ```

@@ -4,7 +4,7 @@
 但这六道题是照着流水线的六个**卡点**设计的：每一个卡点都对应一个真踩过的坑，
 不是凭空编的练习题。
 
-- 全部作业共用一条命令环境：`D:\Miniconda3\envs\emr\python.exe`
+- 全部作业共用一条命令环境：`python`
 - 全部作业**不改仓库里任何已有文件**，只写你自己那份 `hwN_*.py`
 - 六题加起来约 4 小时 10 分钟，建议分两次做完（1–3 一次，4–6 一次）
 
@@ -49,8 +49,8 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-& D:\Miniconda3\envs\emr\python.exe stage2_perception\homework\hw1_beam_index.py
+cd <项目根目录>
+python stage2_perception\homework\hw1_beam_index.py
 ```
 
 退出码的含义（和整个项目一致）：
@@ -65,7 +65,7 @@ cd D:\TheZe\复试项目\Embodied_Mobile_Robot
 
 ```powershell
 foreach ($f in Get-ChildItem stage2_perception\homework\hw*.py) {
-    & D:\Miniconda3\envs\emr\python.exe $f.FullName
+    python $f.FullName
     "^^ $($f.Name) exit=$LASTEXITCODE"
 }
 ```
@@ -73,7 +73,7 @@ foreach ($f in Get-ChildItem stage2_perception\homework\hw*.py) {
 做完之后，顺手确认阶段 2 的验收没有被你弄坏：
 
 ```powershell
-& D:\Miniconda3\envs\emr\python.exe stage2_perception\verify_stage2.py
+python stage2_perception\verify_stage2.py
 ```
 
 ---

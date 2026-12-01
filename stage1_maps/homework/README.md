@@ -43,7 +43,7 @@ hw1（坐标，15 min）
 ```powershell
 # 每个新终端先设编码，否则中文输出乱码
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-$env:PY = 'D:\Miniconda3\envs\emr\python.exe'
+$env:PY = 'python'
 
 & $env:PY stage1_maps\homework\hw1_grid_coords.py
 ```

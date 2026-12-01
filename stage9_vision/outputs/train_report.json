@@ -10,10 +10,10 @@
     1.8703822404003736,
     1.8703822404003736
   ],
-  "data_seconds": 1.1270633996464312,
-  "train_seconds": 61.19694640021771,
-  "seconds_per_epoch": 3.0598473200108858,
-  "weights": "D:\\TheZe\\复试项目\\Embodied_Mobile_Robot\\stage9_vision\\weights\\sem_seg.pt",
+  "data_seconds": 1.214036200195551,
+  "train_seconds": 52.177799500059336,
+  "seconds_per_epoch": 2.608889975002967,
+  "weights": "stage9_vision/weights/sem_seg.pt",
   "weights_kb": 420.7685546875,
   "history": [
     {

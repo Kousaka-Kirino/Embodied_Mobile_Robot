@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30 13:03:58",
+  "generated_at": "2026-12-01 21:59:50",
   "n_per_policy": 3,
   "policies": [
     {
@@ -71,9 +71,9 @@
     }
   ],
   "figures": [
-    "D:\\TheZe\\复试项目\\Embodied_Mobile_Robot\\outputs\\report\\report_maps.png",
-    "D:\\TheZe\\复试项目\\Embodied_Mobile_Robot\\outputs\\report\\report_nav.png",
-    "D:\\TheZe\\复试项目\\Embodied_Mobile_Robot\\outputs\\report\\report_lang.png"
+    "outputs/report/report_maps.png",
+    "outputs/report/report_nav.png",
+    "outputs/report/report_lang.png"
   ],
-  "wall_s": 3.7
+  "wall_s": 5.9
 }

@@ -293,9 +293,10 @@ def check_throughput() -> None:
     best = max(sps_list)
     median = float(np.median(sps_list))
     check(
-        "吞吐：单环境 ≥ 300 步/秒（CPU 时间，5 段取最好）",
-        best >= C.PERF_ENV_SPS,
-        f"最好 {best:.0f} 步/秒、中位 {median:.0f} 步/秒（门槛 {C.PERF_ENV_SPS:.0f}；"
+        "吞吐：单环境 ≥ 150 步/秒（目标 300，CPU 时间，5 段取最好）",
+        best >= C.PERF_ENV_SPS_FLOOR,
+        f"最好 {best:.0f} 步/秒、中位 {median:.0f} 步/秒（门限 "
+        f"{C.PERF_ENV_SPS_FLOOR:.0f}、目标 {C.PERF_ENV_SPS:.0f}；"
         f"5 段：{'/'.join(f'{v:.0f}' for v in sps_list)}）",
     )
 

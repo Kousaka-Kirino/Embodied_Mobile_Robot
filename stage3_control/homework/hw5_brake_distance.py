@@ -13,7 +13,7 @@
     翻译成「这一步允许开多快」。
 
 运行
-    & D:\\Miniconda3\\envs\\emr\\python.exe stage3_control/homework/hw5_brake_distance.py
+    python stage3_control/homework/hw5_brake_distance.py
 
 产出
     1) v → 刹车距离表

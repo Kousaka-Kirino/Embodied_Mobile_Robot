@@ -39,8 +39,8 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-D:\Miniconda3\envs\emr\python.exe stage0_env\homework\hw1_wrap_angle_by_hand.py
+cd <项目根目录>
+python stage0_env\homework\hw1_wrap_angle_by_hand.py
 echo $LASTEXITCODE
 ```
 

@@ -11,7 +11,7 @@
     关掉抗饱和时甚至会一直转下去 —— 这就是极限环。本作业用数据把这条边界画出来。
 
 运行
-    & D:\\Miniconda3\\envs\\emr\\python.exe stage3_control/homework/hw2_windup_overshoot.py
+    python stage3_control/homework/hw2_windup_overshoot.py
 
 产出
     两张 5 行表（ki × 5 个指标），一张开抗饱和、一张关抗饱和，

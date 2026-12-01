@@ -3,7 +3,7 @@
 > **前置**：读完 `stage10_eval/README.md` 的 §2（Wilson）、§4（配对与 McNemar）、§5（SPL 口径）、§6（安全层）。不需要读过阶段 7 的 PPO 训练代码。
 > **产物**：六份终端输出。每题末尾会打印一行 `[PASS] 判据：…`，六行都 `[PASS]` 才算做完。
 > **时间预算**：hw1 30 分钟、hw2 60 分钟、hw3 45 分钟、hw4 60 分钟、hw5 60 分钟、hw6 45 分钟；合计约 5 小时。
-> **环境**：`D:\Miniconda3\envs\emr\python.exe`，在项目根目录 `D:\TheZe\复试项目\Embodied_Mobile_Robot` 下运行。PowerShell 先设 UTF-8，否则中文乱码。
+> **环境**：`python`，在项目根目录下运行。PowerShell 先设 UTF-8，否则中文乱码。
 
 先别看答案。这六题里没有一道是「想不到就做不下去」的——每一道你都能用纸笔先算出期望值，再用代码对一次。**先自己写 20 分钟**，卡住了再翻 `HW10_提示.md`，最后才看 `答案.md`。答案里的每一个数字都是真跑出来的，你抄不到「看起来对」的中间值。
 
@@ -41,10 +41,10 @@ hw1 与 hw3 是「闭卷题」：不许调用 `stage10_eval.stats`，自己把�
 ## 怎么跑
 
 ```powershell
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
+cd <项目根目录>
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
 
-& D:\Miniconda3\envs\emr\python.exe stage10_eval\homework\hw1_wilson_by_hand.py
+python stage10_eval\homework\hw1_wilson_by_hand.py
 echo "EXIT=$LASTEXITCODE"
 ```
 

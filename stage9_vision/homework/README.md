@@ -3,7 +3,7 @@
 > **前置**：读完 [`../README.md`](../README.md)，跑过 `python -m stage9_vision.verify_stage9`（18/18 PASS）。
 > **产物**：六份填完的骨架 + 六段能复跑的终端输出。不交报告，只交「跑得出来的数字」。
 > **时间预算**：4–6 小时（读完教程再动手；卡住看 `HW9_提示.md`，最后才看 `答案.md`）。
-> **环境**：Windows + `D:\Miniconda3\envs\emr\python.exe`，先 `$env:PYTHONIOENCODING='utf-8'`。
+> **环境**：Windows + `python`，先 `$env:PYTHONIOENCODING='utf-8'`。
 
 这六道题不是「再实现一遍教程」。教程里的代码是**给别人看的**，作业要你把其中
 六块拆下来自己装一遍：颜色表、混淆矩阵、单位换算、三道闸门、摆椅子、消融实验。
@@ -42,8 +42,8 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-D:\Miniconda3\envs\emr\python.exe stage9_vision\homework\hw1_semantic_colors.py
+cd <项目根目录>
+python stage9_vision\homework\hw1_semantic_colors.py
 echo "EXIT=$LASTEXITCODE"
 ```
 

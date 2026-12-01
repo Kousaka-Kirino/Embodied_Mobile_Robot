@@ -2,7 +2,7 @@
 
 运行：
 
-    D:\\Miniconda3\\envs\\emr\\python.exe stage3_control\\verify_stage3.py
+    python stage3_control\\verify_stage3.py
 
 27 项检查全过时退出码 0，否则 1。报告写到 `stage3_control/outputs/stage3_report.txt`，
 图写到 `stage3_control/outputs/stage3_*.png`。

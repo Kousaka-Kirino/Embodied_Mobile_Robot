@@ -33,8 +33,8 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-D:\Miniconda3\envs\emr\python.exe stage5_dwa\homework\hw1_window_limits.py
+cd <项目根目录>
+python stage5_dwa\homework\hw1_window_limits.py
 echo $LASTEXITCODE
 ```
 

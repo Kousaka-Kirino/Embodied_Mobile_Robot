@@ -41,8 +41,8 @@
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-cd D:\TheZe\复试项目\Embodied_Mobile_Robot
-D:\Miniconda3\envs\emr\python.exe stage3_control\homework\hw1_pid_no_windup.py
+cd <项目根目录>
+python stage3_control\homework\hw1_pid_no_windup.py
 echo $LASTEXITCODE
 ```
 
@@ -53,7 +53,7 @@ echo $LASTEXITCODE
 想一次跑完六道：
 
 ```powershell
-$py = 'D:\Miniconda3\envs\emr\python.exe'
+$py = 'python'
 Get-ChildItem stage3_control\homework\hw*.py | ForEach-Object {
   & $py $_.FullName; "exit=$LASTEXITCODE" }
 ```

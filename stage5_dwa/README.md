@@ -568,7 +568,7 @@ total, parts = score_batch(...)             # 四项分一次算完
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
-D:\Miniconda3\envs\emr\python.exe -m stage5_dwa.verify_stage5
+python -m stage5_dwa.verify_stage5
 $LASTEXITCODE
 ```
 
@@ -787,10 +787,10 @@ stage5_dwa/
 
 ```powershell
 # 1) 30 项验收（会重写 report.txt 和三张图）
-D:\Miniconda3\envs\emr\python.exe -m stage5_dwa.verify_stage5
+python -m stage5_dwa.verify_stage5
 
 # 2) 只跑作业 4（缝口停车的 2×2 对照，约 3 分钟）
-D:\Miniconda3\envs\emr\python.exe stage5_dwa\homework\hw4_clearance_vs_scoring.py
+python stage5_dwa\homework\hw4_clearance_vs_scoring.py
 
 # 3) 看报告里的闭环明细（12 行）
 Get-Content stage5_dwa\outputs\stage5_report.txt -Tail 13
