@@ -87,6 +87,7 @@ stageN_xxx/
 ## 3. 三分钟跑起来
 
 ```powershell
+cd <项目根目录>                      # 就是 clone 下来的这个文件夹
 conda create -n emr python=3.11 -y
 conda activate emr
 pip install -r requirements.txt
@@ -94,6 +95,10 @@ pip install -r requirements.txt
 python -m emr demo --seed 2001      # 四条语言指令，全部到达
 python verify_all.py                # 13 个阶段，一次跑完
 ```
+
+> **文档里的两个写法**：`<项目根目录>` 指你 clone 下来的项目文件夹本身（不是它的父目录）；
+> `python` 指装了 `requirements.txt` 的那个解释器（用 conda / venv 激活都行）。
+> 所有命令都从项目根目录执行，所有路径都是相对项目根的。
 
 预期：`demo` 打印四条指令的执行表；`verify_all` 打印 13 行 `OK` 与总耗时。
 更细的跑法与坑表见 [RUNBOOK.md](RUNBOOK.md)。
