@@ -210,6 +210,7 @@ A：有，`homework/答案.md`，含参考实现、真实终端输出与常见�
 | 怎么跑、跑多久、坑 | [RUNBOOK.md](RUNBOOK.md) |
 | 环境与依赖版本 | [ENVIRONMENT.md](ENVIRONMENT.md) |
 | 报告里那些数字的原始文件 | [实验记录/README.md](实验记录/README.md) |
+| 想自己一个月学完 | [学习计划_30天.md](学习计划_30天.md)（每天 4 h，逐日安排） |
 | 每个阶段为什么这么设计 | `stageN_*/README.md` |
 | 20 条验收阈值从哪来 | [EMR_阶段规划_v2.0.md](EMR_阶段规划_v2.0.md) |
 | 文档/代码风格 | [写作规范.md](写作规范.md) |
