@@ -14,6 +14,7 @@
 | `bench_ppo_v9.log` | 换 v9 权重后重测 `ppo`/`ppo_shield` 两行的日志（160 回合 / 175 s） | `REPORT.md` §3 的表注 |
 | `verify_all.log` | 13 个阶段验收的全量输出 | `RUNBOOK.md` §2 |
 | `bc_report.json` | 行为克隆训练报告（val MSE、参数量、耗时） | `REPORT.md` §5.3、`stage7_ppo/README.md` |
+| `grounding.json` | CLIP 区域接地：dev（3000–3011）/ holdout（3020–3031）× 原型 1/2/3/5 张的识别率、零样本对照、九条指令解析 | `stage12_language/README.md` §4.8、`REPORT.md` §4.9 |
 
 ## 怎么复核
 
@@ -39,3 +40,12 @@ python tools/eval_ppo_holdout.py --model models/ppo_best.zip --name v9_best --su
 日志与 JSON 里原本会带出运行机器的绝对路径（存档时训练脚本还不知道项目会被挂到哪个目录）。
 入库前把 `train_v9.log` 最后两行的 `models\...` / `runs\...` 改成了相对路径，其余一个字节没动；
 `verify_all.log`、`bench_*.log`、各阶段 `outputs/*.txt` 里本来就只有相对路径或纯数字。
+## CLIP 接地怎么复核
+
+```powershell
+python tools/eval_grounding.py
+```
+
+一条命令重算 `grounding.json`：dev 与 holdout 各 12 张图（48 块区域）、原型 1/2/3/5 张的对照、
+零样本对照、九条指令的解析结果。首次运行要加载 CLIP 权重（约 13 s，之后走磁盘缓存）。
+**注意不要用 test 种子（2000+）调原型数量**——那是主表用的地图。

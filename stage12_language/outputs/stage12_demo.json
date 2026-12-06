@@ -62,7 +62,7 @@
       "steps": 83,
       "travelled": 3.949,
       "final_distance": 0.241,
-      "wall_s": 0.042,
+      "wall_s": 0.048,
       "transitions": [
         [
           0.0,
@@ -102,7 +102,7 @@
       "steps": 213,
       "travelled": 11.772,
       "final_distance": 0.249,
-      "wall_s": 0.125,
+      "wall_s": 0.194,
       "transitions": [
         [
           0.0,
@@ -142,7 +142,7 @@
       "steps": 131,
       "travelled": 6.815,
       "final_distance": 0.239,
-      "wall_s": 0.077,
+      "wall_s": 0.112,
       "transitions": [
         [
           0.0,
@@ -182,7 +182,7 @@
       "steps": 254,
       "travelled": 14.229,
       "final_distance": 0.249,
-      "wall_s": 0.171,
+      "wall_s": 0.23,
       "transitions": [
         [
           0.0,

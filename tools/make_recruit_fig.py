@@ -34,7 +34,8 @@ MUTED = "#555b63"
 
 # (标题, 第 1 行, 第 2 行, 主色)
 STAGES = [
-    ("多模态感知", "激光·RGB·里程计", "123 维观测", "#2e9e5b"),
+    ("语言指令", "CLIP + Qwen", "接地·意图解析", "#c0392b"),
+    ("多模态感知", "LiDAR + RGB", "123 维观测", "#2e9e5b"),
     ("深度学习", "U-Net", "5 类逐像素", "#7b3fa0"),
     ("强化学习", "BC + PPO", "Actor-Critic", "#e07b39"),
     ("控制执行", "纯跟踪 + PID", "安全层兜底", "#1f6fd0"),
@@ -47,22 +48,22 @@ def draw_stack(path: Path) -> None:
     ax.set_ylim(0, 52)
     ax.axis("off")
 
-    w, h, gap = 22.6, 22.0, 3.0
+    w, h, gap = 17.6, 22.0, 2.4
     y0 = 24.0
     for i, (title, line1, line2, color) in enumerate(STAGES):
-        x = 1.4 + i * (w + gap)
+        x = 1.2 + i * (w + gap)
         box = FancyBboxPatch(
             (x, y0), w, h,
             boxstyle="round,pad=0.0,rounding_size=1.6",
             linewidth=1.3, edgecolor=color, facecolor=color + "14", zorder=2,
         )
         ax.add_patch(box)
-        ax.text(x + w / 2, y0 + h - 4.2, title, ha="center", va="center",
-                fontsize=10.5, fontweight="bold", color=color, zorder=3)
-        ax.text(x + w / 2, y0 + h - 10.6, line1, ha="center", va="center",
-                fontsize=8.2, color=INK, zorder=3)
+        ax.text(x + w / 2, y0 + h - 4.4, title, ha="center", va="center",
+                fontsize=9.2, fontweight="bold", color=color, zorder=3)
+        ax.text(x + w / 2, y0 + h - 10.8, line1, ha="center", va="center",
+                fontsize=7.2, color=INK, zorder=3)
         ax.text(x + w / 2, y0 + h - 16.4, line2, ha="center", va="center",
-                fontsize=7.6, color=MUTED, zorder=3)
+                fontsize=6.6, color=MUTED, zorder=3)
 
         if i < len(STAGES) - 1:
             ax.add_patch(FancyArrowPatch(
@@ -77,14 +78,14 @@ def draw_stack(path: Path) -> None:
         boxstyle="round,pad=0.0,rounding_size=1.4",
         linewidth=1.0, edgecolor="#d5dae1", facecolor="#f6f8fb", zorder=2,
     ))
-    ax.text(3.4, 11.7, "语言指令", ha="left", va="center",
-            fontsize=9.0, fontweight="bold", color="#1f6fd0", zorder=3)
-    ax.text(14.2, 11.7, "规则解析（现）→ 接口预留 LLM / VLM",
-            ha="left", va="center", fontsize=8.4, color=INK, zorder=3)
-    ax.text(3.4, 6.2, "工具链", ha="left", va="center",
-            fontsize=9.0, fontweight="bold", color="#1f6fd0", zorder=3)
-    ax.text(14.2, 6.2, "NumPy · PyTorch · Gymnasium · SB3",
-            ha="left", va="center", fontsize=8.4, color=MUTED, zorder=3)
+    ax.text(2.8, 11.7, "工具链", ha="left", va="center",
+            fontsize=8.6, fontweight="bold", color="#1f6fd0", zorder=3)
+    ax.text(12.6, 11.7, "NumPy · PyTorch · transformers · Gymnasium · SB3",
+            ha="left", va="center", fontsize=7.6, color=INK, zorder=3)
+    ax.text(2.8, 6.2, "评测", ha="left", va="center",
+            fontsize=8.6, fontweight="bold", color="#1f6fd0", zorder=3)
+    ax.text(12.6, 6.2, "560 回合 / 7 策略 / 种子分区 · Wilson 区间 · McNemar",
+            ha="left", va="center", fontsize=7.6, color=MUTED, zorder=3)
 
     fig.subplots_adjust(left=0.01, right=0.99, top=0.985, bottom=0.015)
     path.parent.mkdir(parents=True, exist_ok=True)

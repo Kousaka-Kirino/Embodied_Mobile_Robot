@@ -1,0 +1,126 @@
+{
+  "seeds": {
+    "dev": [
+      3000,
+      3011
+    ],
+    "holdout": [
+      3020,
+      3031
+    ]
+  },
+  "prototypes_1": {
+    "dev": {
+      "n_maps": 12,
+      "n_zones": 48,
+      "type_accuracy": 0.7083,
+      "command_accuracy": 0.7292
+    },
+    "holdout": {
+      "n_maps": 12,
+      "n_zones": 48,
+      "type_accuracy": 0.8958,
+      "command_accuracy": 0.875
+    }
+  },
+  "prototypes_2": {
+    "dev": {
+      "n_maps": 12,
+      "n_zones": 48,
+      "type_accuracy": 0.9792,
+      "command_accuracy": 0.9792,
+      "zero_shot_accuracy": 0.3333
+    },
+    "holdout": {
+      "n_maps": 12,
+      "n_zones": 48,
+      "type_accuracy": 1.0,
+      "command_accuracy": 1.0,
+      "zero_shot_accuracy": 0.375
+    }
+  },
+  "prototypes_3": {
+    "dev": {
+      "n_maps": 12,
+      "n_zones": 48,
+      "type_accuracy": 0.9792,
+      "command_accuracy": 0.9792
+    },
+    "holdout": {
+      "n_maps": 12,
+      "n_zones": 48,
+      "type_accuracy": 1.0,
+      "command_accuracy": 1.0
+    }
+  },
+  "prototypes_5": {
+    "dev": {
+      "n_maps": 12,
+      "n_zones": 48,
+      "type_accuracy": 0.9583,
+      "command_accuracy": 0.9583
+    },
+    "holdout": {
+      "n_maps": 12,
+      "n_zones": 48,
+      "type_accuracy": 0.9792,
+      "command_accuracy": 0.9792
+    }
+  },
+  "instruction_samples": [
+    {
+      "text": "去厨房",
+      "kind": "goto_zone",
+      "zone": "厨房",
+      "backend": "llm"
+    },
+    {
+      "text": "带我去能做饭的地方",
+      "kind": "goto_zone",
+      "zone": "厨房",
+      "backend": "llm"
+    },
+    {
+      "text": "到沙发那边去",
+      "kind": "goto_zone",
+      "zone": "客厅",
+      "backend": "llm"
+    },
+    {
+      "text": "去坐标 12.0, 8.5",
+      "kind": "goto_point",
+      "zone": null,
+      "backend": "rules_literal"
+    },
+    {
+      "text": "停下",
+      "kind": "stop",
+      "zone": null,
+      "backend": "rules_literal"
+    },
+    {
+      "text": "今天天气不错",
+      "kind": "unknown",
+      "zone": null,
+      "backend": "unknown"
+    },
+    {
+      "text": "我想看看书",
+      "kind": "goto_zone",
+      "zone": "书房",
+      "backend": "llm"
+    },
+    {
+      "text": "去睡一觉的地方",
+      "kind": "goto_zone",
+      "zone": "卧室",
+      "backend": "llm"
+    },
+    {
+      "text": "带我去有个大书架的房间",
+      "kind": "goto_zone",
+      "zone": "书房",
+      "backend": "cue"
+    }
+  ]
+}

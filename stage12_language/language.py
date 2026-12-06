@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 ZONE_WORDS: dict[str, tuple[str, ...]] = {
     "厨房": ("厨房", "做饭", "下厨", "灶台", "kitchen"),
     "客厅": ("客厅", "大厅", "沙发", "起居室", "living", "lounge"),
-    "卧室": ("卧室", "房间", "睡觉", "床", "bedroom", "bed"),
+    "卧室": ("卧室", "睡觉", "床", "bedroom", "bed"),
     "书房": ("书房", "书桌", "桌子", "办公", "study", "office", "desk"),
 }
 
@@ -57,23 +57,28 @@ _PUNCT = "。！？、；：!?;: \t\n"
 class Intent:
     """一条指令的解析结果。"""
 
-    kind: str  # "goto_zone" | "goto_point" | "stop" | "unknown"
+    kind: str  # "goto_zone" | "goto_point" | "refer" | "stop" | "unknown"
     raw: str
     zone: str | None = None
     point: tuple[float, float] | None = None
     confidence: float = 0.0
     reason: str = ""
     matched: tuple[str, ...] = field(default_factory=tuple)
+    #: 描述型目标（"有沙发的地方"）。规则解析不用它，LLM 解析会填；
+    #: 由 `grounding.py` 拿去做视觉匹配，再变成具体区域。
+    phrase: str | None = None
 
     @property
     def ok(self) -> bool:
-        return self.kind in ("goto_zone", "goto_point", "stop")
+        return self.kind in ("goto_zone", "goto_point", "refer", "stop")
 
     def describe(self) -> str:
         if self.kind == "goto_zone":
             body = f"去「{self.zone}」"
         elif self.kind == "goto_point":
             body = f"去坐标 ({self.point[0]:.2f}, {self.point[1]:.2f})"
+        elif self.kind == "refer":
+            body = f"去找「{self.phrase}」"
         elif self.kind == "stop":
             body = "停车"
         else:

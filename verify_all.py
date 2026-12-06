@@ -33,7 +33,7 @@ STAGES: dict[int, tuple[str, list[str], int]] = {
     9: ("stage9_vision.verify_stage9", [], 18),
     10: ("stage10_eval.verify_stage10", [], 18),
     11: ("stage11_webots.verify_stage11", ["--dry-run"], 18),
-    12: ("stage12_language.verify_stage12", [], 21),
+    12: ("stage12_language.verify_stage12", [], 24),
 }
 
 # 两种汇总行都要认：阶段 5–12 打「总计 N 项，失败 M 项」，阶段 0–4 打「合计: N PASS / M FAIL」。

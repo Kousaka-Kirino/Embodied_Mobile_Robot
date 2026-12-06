@@ -28,7 +28,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from stage0_env.config import GRID_RES, LINE_WIDTH, ROBOT_RADIUS  # noqa: E402
+from stage0_env.config import (  # noqa: E402
+    GRID_RES,
+    GROUNDING_MIN_ACCURACY,
+    GROUNDING_ZERO_SHOT_GAP,
+    LINE_WIDTH,
+    ROBOT_RADIUS,
+)
 from stage0_env.plotting import PALETTE, save_figure, setup_matplotlib  # noqa: E402
 from stage1_maps.mapgen import make_map  # noqa: E402
 from stage1_maps.render import draw_map  # noqa: E402
@@ -344,6 +350,36 @@ def check_figure(fig_path: Path) -> None:
     )
 
 
+# ------------------------------------------------- 3.5 视觉-语言接地（CLIP）
+def check_grounding() -> None:
+    """区域名是匿名的，房型靠 CLIP 看图判断——这条链必须真的能跑。"""
+    from stage12_language.grounding import evaluate as eval_grounding
+
+    t0 = time.perf_counter()
+    res = eval_grounding(3, seed0=3000, with_zero_shot=True)
+    wall = time.perf_counter() - t0
+    pred = res["type_accuracy"]
+    cmd = res["command_accuracy"]
+    zs = res["zero_shot_type_accuracy"] or 0.0
+    check(
+        "CLIP 接地：房型识别 ≥ 90%",
+        pred >= GROUNDING_MIN_ACCURACY,
+        f"{pred:.1%}（{res['n_zones']} 块区域，门限 {GROUNDING_MIN_ACCURACY:.0%}）；"
+        f"全量 48 块的数字见 runs/grounding_dev.json 与 runs/grounding_holdout.json",
+    )
+    check(
+        "CLIP 接地：指令选区域 ≥ 90%",
+        cmd >= GROUNDING_MIN_ACCURACY,
+        f"{cmd:.1%}（{res['n_commands']} 条指令，门限 {GROUNDING_MIN_ACCURACY:.0%}）",
+    )
+    check(
+        "CLIP 接地：比纯文本零样本至少高 30 pt",
+        pred - zs >= GROUNDING_ZERO_SHOT_GAP,
+        f"原型 {pred:.1%} vs 零样本 {zs:.1%}（差 {pred - zs:+.1%}，门限 {GROUNDING_ZERO_SHOT_GAP:.0%}）；"
+        f"零样本和瞎猜一样，这是这批俯视图的真实结论，编码耗时 {wall:.1f} s",
+    )
+
+
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     print("=" * LINE_WIDTH)
@@ -362,6 +398,7 @@ def main() -> int:
     check_artifacts()
     fig_path = make_figure(spec, zones)
     check_figure(fig_path)
+    check_grounding()
 
     n_fail = sum(1 for _, _, ok, _ in results if not ok)
     elapsed = time.perf_counter() - t_start

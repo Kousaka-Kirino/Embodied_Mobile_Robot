@@ -81,12 +81,13 @@ python verify_all.py
   9 OK     18     0     41.6s  stage9_vision.verify_stage9
  10 OK     18     0     18.1s  stage10_eval.verify_stage10
  11 OK     18     0      2.4s  stage11_webots.verify_stage11
- 12 OK     21     0      6.1s  stage12_language.verify_stage12
+ 12 OK     24     0     27.6s  stage12_language.verify_stage12
 ------------------------------------------------------------------------------
-总计 13 个阶段全部通过，墙钟 164.1 s
+总计 13 个阶段全部通过，墙钟 219.9 s
 ```
 
-> 同一台机器上另几次是 156.2 s 与 150.9 s；表里每行也会跟着浮 5–15%（墙钟随负载变）。项数与 PASS/FAIL 不会变。
+> 同一台机器上另几次是 156.2 s、150.9 s 与 206.5 s；表里每行也会跟着浮 5–15%（墙钟随负载变）。项数与 PASS/FAIL 不会变。
+> 阶段 12 的 27.6 s 里有约 13 s 是第一次加载 CLIP 权重与编码 12 块区域；模型已在磁盘缓存，不会重复下载。
 > 计时类检查（雷达单帧、DWA 单拍、环境吞吐）已改成「多轮取最好一轮」，机器忙不会再把它们判红。
 
 - 退出码 `0` = 全过；`1` = 有阶段失败。
@@ -112,7 +113,7 @@ python verify_all.py
 | 9 视觉语义 | `python -m stage9_vision.verify_stage9` | 42 s | 18 项；0% → 100% |
 | 10 评测方法 | `python -m stage10_eval.verify_stage10` | 18 s | 18 项；Wilson / McNemar / 主表 |
 | 11 Webots 契约 | `python -m stage11_webots.verify_stage11 --dry-run` | 2 s | 18 项；不打桩成「跑过 Webots」 |
-| 12 语言指令 | `python -m stage12_language.verify_stage12` | 6 s | 21 项；四条指令全到达 |
+| 12 语言指令 | `python -m stage12_language.verify_stage12` | 28 s | 24 项；四条指令全到达；CLIP 房型识别 97.9%/100% |
 
 > 第 1 阶段的 `build_maps` 会往 `stage1_maps/outputs/_cache/` 写 1.3 MB 地图缓存。
 > 不跑也能过验收（verify 会按需生成 50 张），只是每次多花几秒。
