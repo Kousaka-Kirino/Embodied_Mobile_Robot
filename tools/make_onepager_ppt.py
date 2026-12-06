@@ -125,20 +125,20 @@ def main() -> int:
 
     p = para(t.text_frame)
     run(p, "分几步　", size=17, bold=True, color=BLUE)
-    run(p, "多模态感知 → 深度学习语义分割 → 强化学习决策 → 与经典规划同场对照。", size=17, color=INK)
+    run(p, "多模态感知 → 深度学习语义分割 → 强化学习决策 → 控制执行，闭环行驶到目标。", size=17, color=INK)
 
     # ---- 四段式框图 -----------------------------------------------------
     labels = [
-        ("多模态感知", "激光 + 视觉 + 里程计"),
-        ("深度学习", "U-Net 语义分割"),
-        ("强化学习", "BC 预热 + PPO"),
-        ("运动控制", "差速底盘 + 安全层"),
+        ("多模态感知", "LiDAR + RGB + 里程计"),
+        ("深度学习 · U-Net", "编码-解码 · 5 类分割"),
+        ("强化学习 · PPO", "Actor-Critic + GAE + 裁剪"),
+        ("运动控制", "纯跟踪 + PID + 安全层"),
     ]
     notes = [
-        "三类异构输入对齐成统一观测",
-        "相机画面 → 可通行 / 家具 / 行人",
-        "百万步交互，端到端输出速度指令",
-        "限幅 + 刹车包络，保证刹得住",
+        ("LiDAR 点云 · RGB 语义图 · 轮速里程计", "拼接 123 维观测，3 帧时序堆叠"),
+        ("U-Net 编解码，5 类逐像素分类", "图像 → 可通行 / 家具 / 行人 / 目标"),
+        ("两层 128 的 MLP，输出 (v, ω) 的 μ/σ", "BC 预训练 → PPO 微调（GAE + 裁剪）"),
+        ("纯跟踪 + PID 控速，安全层兜底", "速度指令 → 差速轮转速"),
     ]
     x0, y0, w, h, gap = 0.75, 2.62, 2.66, 1.16, 0.50
     for i, (title, sub) in enumerate(labels):
@@ -160,35 +160,38 @@ def main() -> int:
         if i < 3:
             arrow(slide, x + w + 0.09, y0 + h / 2 - 0.15, 0.36, 0.30, RGBColor(0x9E, 0xC1, 0xE8))
 
-        t = textbox(slide, x, y0 + h + 0.12, w, 0.6)
-        p = para(t.text_frame, True)
-        p.alignment = PP_ALIGN.CENTER
-        run(p, notes[i], size=11.5, color=MUTED)
+        t = textbox(slide, x - 0.32, y0 + h + 0.12, w + 0.64, 0.62)
+        for j, line in enumerate(notes[i]):
+            p = para(t.text_frame, j == 0)
+            p.alignment = PP_ALIGN.CENTER
+            p.space_after = Pt(1)
+            run(p, line, size=10.5, color=MUTED)
 
     # ---- 对照条目 -------------------------------------------------------
     t = textbox(slide, 0.72, 4.52, 12.0, 0.36)
     p = para(t.text_frame, True)
-    run(p, "对照组　", size=13, bold=True, color=RED)
-    run(p, "同一套仿真、同一条赛道，与 A* + DWA 经典规划对照，回答「学习到底赢在哪儿、输在哪儿」。",
+    run(p, "策略可插拔　", size=13, bold=True, color=RED)
+    run(p, "同一套仿真、同一套判据：A*+DWA、纯跟踪、PPO 一键切换，换算法只改一个参数，结果自动出表。",
         size=13, color=MUTED)
 
-    # ---- 模型清单 -------------------------------------------------------
-    t = textbox(slide, 0.72, 5.02, 12.0, 0.9)
-    p = para(t.text_frame, True)
-    run(p, "用到的模型　", size=15, bold=True, color=BLUE)
-    run(p, "U-Net 语义分割", size=15, color=INK)
-    run(p, "　·　", size=15, color=MUTED)
-    run(p, "行为克隆（BC）", size=15, color=INK)
-    run(p, "　·　", size=15, color=MUTED)
-    run(p, "PPO 近端策略优化", size=15, color=INK)
-    run(p, "　·　", size=15, color=MUTED)
-    run(p, "A* / DWA 经典基线", size=15, color=INK)
-    p2 = para(t.text_frame)
-    p2.space_before = Pt(4)
-    run(p2, "关键特性　", size=15, bold=True, color=BLUE)
-    run(p2, "多模态融合（激光 + RGB 语义 + 本体状态）", size=15, color=INK)
-    run(p2, "　·　", size=15, color=MUTED)
-    run(p2, "具身智能（感知—决策—控制闭环）", size=15, color=INK)
+    # ---- 模型 / 特性 / 数据 ---------------------------------------------
+    rows = [
+        ("用到的模型", [("U-Net 语义分割", INK), ("行为克隆（BC）", INK),
+                    ("PPO 近端策略优化", INK), ("A* / DWA 经典基线", INK)]),
+        ("关键特性", [("多模态融合（激光 + RGB 语义 + 本体状态）", INK),
+                  ("具身智能（感知—决策—控制闭环）", INK)]),
+        ("训练数据", [("语义分割 320 张自标注样本", INK), ("BC 6 万条专家转移", INK),
+                  ("PPO 200 万步在线交互", INK)]),
+    ]
+    t = textbox(slide, 0.72, 4.96, 12.0, 1.15)
+    for k, (label, items) in enumerate(rows):
+        p = para(t.text_frame, k == 0)
+        p.space_after = Pt(7)
+        run(p, label + "　", size=15, bold=True, color=BLUE)
+        for m, (text, color) in enumerate(items):
+            if m:
+                run(p, "　·　", size=15, color=MUTED)
+            run(p, text, size=15, color=color)
 
     # ---- 底部强调条 -----------------------------------------------------
     rounded(slide, 0.62, 6.34, 12.1, 0.70, fill=RGBColor(0xFB, 0xF3, 0xE9), line=RGBColor(0xE8, 0xC8, 0xA8), radius=0.10)

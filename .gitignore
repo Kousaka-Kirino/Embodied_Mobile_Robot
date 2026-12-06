@@ -56,3 +56,6 @@ Thumbs.db
 desktop.ini
 .idea/
 .vscode/
+
+# Office 打开文件时生成的锁文件
+~$*.pptx
