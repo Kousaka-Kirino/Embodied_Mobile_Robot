@@ -321,10 +321,16 @@ def main(argv: list[str] | None = None) -> int:
         print(world.describe())
         pred, sims, _ = grounder.predict(world)
         print("CLIP 预测：", pred)
+        truth = world.truth()
         for text in ("去厨房", "带我去能做饭的地方", "到沙发那边去", "我想看看书"):
             res = resolve_instruction(text, world, grounder)
-            flag = "OK " if res.ok else "FAIL"
-            print(f"{flag} {text:12} {res.describe()}  trace={res.trace.get('backend')}")
+            if not res.ok or res.zone is None:
+                print(f"[X ] {text:12} 没定位到（{res.reason}）")
+                continue
+            want = truth[res.zone.name]
+            hit = "对" if want == res.room_type else f"错（该区域其实是{want}）"
+            print(f"{'[OK]' if want == res.room_type else '[X ]'} {text:12} "
+                  f"{res.describe()}  {hit}  trace={res.trace.get('backend')}")
         return 0
 
     res = evaluate(args.maps, seed0=args.seed)
