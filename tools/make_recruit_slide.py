@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _default_tpl = ROOT.parent / "文成考研项目介绍(1).pptx"
 SRC = Path(os.environ.get("EMR_TEMPLATE_PPTX", _default_tpl))
 OUT = ROOT / "项目介绍" / "EMR_复试项目介绍.pptx"
-FIG = ROOT / "项目介绍" / "复试_结果图.png"
+FIG = ROOT / "项目介绍" / "复试_技术栈图.png"
 
 LATIN = "Times New Roman"
 EAST_ASIAN = "宋体"
@@ -173,10 +173,9 @@ def main() -> int:
         [
             (
                 0,
-                "亮点：横跨感知、规划、控制、强化学习四条线，但每环误差都能算清——"
-                "仿真积分2.8e-11 m、A*与Dijkstra差1e-14、DWA单拍0.34 ms。"
-                "同一套判据下A*+DWA 91%、PPO 44%、PPO+安全层54%："
-                "把「学习何时能赢」做成可复现实验，而不是宣称赢了。",
+                "亮点：技术栈全自建——多模态融合感知（激光+RGB+里程计 → 123 维）、"
+                "U-Net 语义分割（5 类逐像素）、BC 预训练 + PPO（Actor-Critic / GAE / 裁剪）、"
+                "A*/DWA + 纯跟踪 + PID + 安全层；指令层接口化，可接入 LLM / VLM。",
             )
         ],
         size=18,
@@ -214,7 +213,7 @@ def main() -> int:
     # ---- 配图：换成主结果图 ---------------------------------------------
     for sh in list(slide.shapes):
         if sh.shape_type is not None and int(sh.shape_type) == 13:  # PICTURE
-            left, top, width, height = Inches(7.55), Inches(3.62), Inches(4.85), Inches(2.80)
+            left, top, width, height = Inches(7.05), Inches(3.28), Inches(5.55), Inches(3.10)
             sh._element.getparent().remove(sh._element)
             l, t, w = _fit_width(left.inches, top.inches, width.inches, height.inches, FIG)
             slide.shapes.add_picture(str(FIG), Inches(l), Inches(t), width=Inches(w))
