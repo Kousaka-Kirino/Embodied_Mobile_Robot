@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = evaluate_seeds(policy, seeds, difficulty=difficulty)
     wall_s = time.perf_counter() - t0
 
-    out_path = Path(args.out)
+    out_path = Path(args.out).resolve()
     blob = {}
     if out_path.exists():
         blob = json.loads(out_path.read_text(encoding="utf-8"))
@@ -96,7 +96,11 @@ def main(argv: list[str] | None = None) -> int:
     for k, v in blob[args.name][args.suite]["failure_rates"].items():
         if v:
             print(f"  {k}: {v:.1%}")
-    print(f"  → {out_path.relative_to(ROOT)}（墙钟 {wall_s:.1f} s）")
+    try:
+        shown = out_path.relative_to(ROOT)
+    except ValueError:  # --out 指到项目外时，直接打绝对路径
+        shown = out_path
+    print(f"  → {shown}（墙钟 {wall_s:.1f} s）")
     return 0
 
 

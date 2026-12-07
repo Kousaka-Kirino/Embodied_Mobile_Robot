@@ -153,8 +153,13 @@ python -m stage7_ppo.train --preset quick --n-envs 8 --difficulty easy `
 - **不要用 14 个 worker**：Windows 上每个子进程都会重新加载 torch/CUDA DLL，14 个会撞
   `WinError 1455 页面文件太小`。8 个是这台机器的实测上限。
 
-仓库里已经放了训练好的 `models/ppo_best.zip`（v9 的 1.4M 步 checkpoint，val 80%；见 `REPORT.md` §4.8），
-所以**你不需要重训**也能跑第 7 / 10 阶段的验收和报告。
+`models/` 是训练产物目录，**默认不入库**。如果你拿到的副本里带了 `models/ppo_best.zip`
+（v9 的 1.4M 步 checkpoint，val 80%），不用重训也能跑第 7 / 10 阶段的验收和报告；
+没有的话，按 4.1–4.3 训练一遍（BC 约 4 分钟 + PPO 约 51 分钟 + 分割约 1 分钟），
+或者只跑 `tools/bench_main.py` 的非学习策略——它发现权重缺失会自动跳过 ppo / ppo_shield。
+
+第 7 阶段的验收**不依赖预训练权重**：`models/bc_policy.pt` 不存在时，它用同结构的随机权重
+把"加载 / 确定性 / 暖启动搬运 / 层数校验"这四件事测掉，只是不测精度。
 
 ### 4.3 分割网络（约 1 分钟）
 

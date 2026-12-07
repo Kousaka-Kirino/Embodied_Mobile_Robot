@@ -46,6 +46,6 @@ python tools/eval_ppo_holdout.py --model models/ppo_best.zip --name v9_best --su
 python tools/eval_grounding.py
 ```
 
-一条命令重算 `grounding.json`：dev 与 holdout 各 12 张图（48 块区域）、原型 1/2/3/5 张的对照、
+一条命令重算（默认写到 `runs/grounding.json`，与 `实验记录/grounding.json` 逐项对照）：dev 与 holdout 各 12 张图（48 块区域）、原型 1/2/3/5 张的对照、
 零样本对照、九条指令的解析结果。首次运行要加载 CLIP 权重（约 13 s，之后走磁盘缓存）。
 **注意不要用 test 种子（2000+）调原型数量**——那是主表用的地图。

@@ -92,7 +92,6 @@ from stage7_ppo.imitation import (
     train_bc,
     warm_start_ppo,
 )
-from stage7_ppo.train import PRESETS, build_model, main
 from stage7_ppo.vec import make_env, make_vec_env
 
 __all__ = [
@@ -129,3 +128,22 @@ __all__ = [
     "build_model",
     "main",
 ]
+
+
+_TRAIN_EXPORTS = {"PRESETS", "build_model", "main"}
+
+
+def __getattr__(name: str):
+    """延迟导出 `train.py` 里的三个名字。
+
+    如果在包导入时就 `from stage7_ppo.train import ...`，那么
+    `python -m stage7_ppo.train` 会先执行包、再执行同名模块，runpy 会
+    警告 "found in sys.modules after import of package"。延迟到真正
+    访问时再导入，既保留 `from stage7_ppo import build_model` 的写法，
+    也不会在 `-m` 时重复导入。
+    """
+    if name in _TRAIN_EXPORTS:
+        from stage7_ppo import train as _train
+
+        return getattr(_train, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

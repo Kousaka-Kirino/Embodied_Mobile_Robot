@@ -1,4 +1,4 @@
-"""把 CLIP 接地的三组数字重新算一遍，写成 `实验记录/grounding.json`。
+"""把 CLIP 接地的三组数字重新算一遍，写成 `runs/grounding.json`。
 
 跑法：`python tools/eval_grounding.py`
 
@@ -25,7 +25,7 @@ from stage12_language.furnish import ROOM_TYPES  # noqa: E402
 from stage12_language.grounding import build_world  # noqa: E402
 from stage12_language.llm_parser import parse_instruction  # noqa: E402
 
-OUT = ROOT / "实验记录" / "grounding.json"
+OUT = ROOT / "runs" / "grounding.json"
 DEV = list(range(3000, 3012))
 HOLD = list(range(3020, 3032))
 SAMPLES = (

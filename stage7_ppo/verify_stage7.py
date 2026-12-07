@@ -155,17 +155,26 @@ def check_imitation() -> None:
         f"参数量 {n_par}、输出 shape {tuple(out.shape)}",
     )
 
-    if not IM.BC_PATH.exists():
-        check("BC 权重：文件存在", False, f"{IM.BC_PATH} 不存在，先跑 --collect/--train")
-        return
-    policy = IM.BCPolicy(IM.BC_PATH)
+    # 仓库里不带预训练权重：没有 models/bc_policy.pt 时，用同结构的随机初始化
+    # 权重落一个临时文件，把"加载 / 确定性 / 暖启动搬运 / 层数校验"这四件事
+    # 照样测掉。也就是说，这一步验的是接口，不是精度。
+    weight_path = IM.BC_PATH
+    tmp_path: Path | None = None
+    if not weight_path.exists():
+        torch = IM._torch()
+        tmp_path = OUT_DIR / "_bc_verify.pt"
+        tmp_path.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"state_dict": net.state_dict(), "hidden": list(IM.BC_HIDDEN)}, tmp_path)
+        weight_path = tmp_path
+    policy = IM.BCPolicy(weight_path)
     obs = np.zeros(C.OBS_DIM, dtype=np.float32)
     a1, _ = policy.predict(obs)
     a2, _ = policy.predict(obs)
+    _src = "预训练权重" if tmp_path is None else "临时权重（仓库不含预训练权重，随机初始化）"
     check(
         "BCPolicy：同一观测两次预测逐位相同",
         np.array_equal(a1, a2) and a1.shape == (C.ACTION_DIM,),
-        f"动作 {np.round(a1, 4).tolist()}",
+        f"{_src}；动作 {np.round(a1, 4).tolist()}",
     )
 
     # ---- 检查 8：温启动真的搬了权重 ----
@@ -174,8 +183,8 @@ def check_imitation() -> None:
 
     venv = V.make_vec_env(n_envs=2, difficulty="easy", seed=0, subproc=False)
     model = build_model(venv, seed=0, lr=1e-4)
-    info = IM.warm_start_ppo(model, verbose=False)
-    blob = torch.load(IM.BC_PATH, map_location="cpu", weights_only=False)
+    info = IM.warm_start_ppo(model, path=weight_path, verbose=False)
+    blob = torch.load(weight_path, map_location="cpu", weights_only=False)
     bc_layers = [v for k, v in blob["state_dict"].items() if k.endswith("weight") and v.ndim == 2]
     pi_w = model.policy.mlp_extractor.policy_net[0].weight.detach().cpu()
     diff = float((pi_w - bc_layers[0]).abs().max())
@@ -208,6 +217,8 @@ def check_imitation() -> None:
         raised,
         "构造了一个只有 1 层的 BC 权重，调用后确实抛了 RuntimeError",
     )
+    if tmp_path is not None:
+        tmp_path.unlink(missing_ok=True)
 
 
 # ==== 4. 健康日志与 checkpoint =============================================

@@ -139,7 +139,7 @@ Embodied_Mobile_Robot/
 ├── verify_all.py              ← 13 个阶段的总验收
 ├── env_check.py               ← 生成 ENVIRONMENT.md
 ├── requirements.txt
-├── models/                    ← 预置权重（ppo_best.zip、bc_policy.pt、sem_seg.pt）
+├── models/                    ← 训练产物（默认不入库；训练命令写到这里）
 ├── runs/                      ← 训练日志、checkpoint、BC 演示
 └── outputs/report/            ← 顶层报告产物（python -m emr report）
 ```

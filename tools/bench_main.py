@@ -44,7 +44,11 @@ def main() -> int:
         nargs="+",
         default=["easy50", "medium50", "hard50", "dynamic50"],
     )
-    ap.add_argument("--ppo", default="models/ppo_best.zip")
+    ap.add_argument(
+        "--ppo",
+        default=None,
+        help="PPO 权重路径；默认自动找 models/ppo_best.zip，找不到就只跑非学习策略",
+    )
     ap.add_argument("--out", default="runs/bench_main.json")
     ap.add_argument("--max-steps", type=int, default=1200)
     ap.add_argument(
@@ -62,11 +66,21 @@ def main() -> int:
 
     t0 = time.perf_counter()
     model = None
-    if args.ppo:
+    ppo_path = args.ppo
+    if ppo_path is None:
+        default = Path("models/ppo_best.zip")
+        ppo_path = str(default) if default.exists() else None
+        if ppo_path is None:
+            print(
+                "[..] 没找到 models/ppo_best.zip：本次只跑非学习策略。"
+                "要跑 ppo / ppo_shield，先训练出权重再用 --ppo 指定。",
+                flush=True,
+            )
+    if ppo_path:
         from stable_baselines3 import PPO
 
-        model = PPO.load(args.ppo, device="cpu")
-        print(f"[OK] 载入 PPO：{args.ppo}", flush=True)
+        model = PPO.load(ppo_path, device="cpu")
+        print(f"[OK] 载入 PPO：{ppo_path}", flush=True)
 
     factories = build_factories(model, seed=0)
     if args.policies:
