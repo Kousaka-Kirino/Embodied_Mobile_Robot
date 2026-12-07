@@ -1,61 +1,33 @@
-# ============================================================================
-# 本仓库只提交「源码 + 文档 + 小体积产物（报告/图/JSON）」。
-# 凡是能一条命令重新生成的、或者体积大的，一律不入库。
-# ============================================================================
-
-# ---- Python ----
+# ==== Python ====
 __pycache__/
 *.py[cod]
-*.egg-info/
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.ipynb_checkpoints/
-build/
-dist/
+*.egg-info/
 .venv/
 venv/
 
-# ---- 训练产物（体积大，可重跑）----
-**/models/*.zip
-**/models/*.pt
-**/models/*.pth
-**/models/*_vecnorm.pkl
-**/models/checkpoints/
-**/runs/
-**/logs/
-*.log
+# ==== 训练与运行产物（需要时按 RUNBOOK / 教程命令重新生成）====
+models/
+runs/
+outputs/
+**/outputs/
+_logs/
 
-# 例外：交付要用的三份预置权重（合计约 2 MB）——
-# ppo_best.zip 是主表里 ppo 策略用的权重，bc_policy.pt 是温启动的起点，
-# sem_seg.pt 是阶段 9 的分割模型。删掉它们，`python -m emr report` 的 ppo 行会直接报缺权重。
-!models/ppo_best.zip
-!models/bc_policy.pt
-!stage9_vision/weights/sem_seg.pt
+# ==== 从零验证的记录（本地保留，不入库）====
+RUN_RECORD.md
 
-# ---- 评测的中间缓存（最终 JSON 要入库，逐回合 trace 不入库）----
-**/outputs/_cache/
-**/outputs/*_trace.jsonl
-**/outputs/*.npz
-
-# ---- 实验记录：从 runs/ 里挑出来的原始文件，要入库（上面的 *.log 会挡掉它们）----
-!实验记录/
-!实验记录/*.log
-!实验记录/*.json
-!实验记录/*.csv
-
-# ---- Webots 生成物（阶段 11 可选）----
-stage11_webots/**/build/
-*.wbt.bak
-*.exe
-*.dll
-
-# ---- 操作系统/编辑器 ----
-.DS_Store
-Thumbs.db
-desktop.ini
-.idea/
-.vscode/
-
-# Office 打开文件时生成的锁文件
+# ==== 交付 / 面试 / 介绍类文档（本地保留，不入库）====
+交付材料/
+面试准备/
+项目介绍/
+实验记录/
+REPORT.md
+DELIVERY.md
+ENVIRONMENT.md
+写作规范.md
+EMR_阶段规划_v2.0.md
+Embodied_Mobile_Robot_Project_Plan_v1.0.md
 ~$*.pptx
+
+# ==== 文档生成脚本（产出不入库，脚本本身也留在本地）====
+tools/make_*.py
